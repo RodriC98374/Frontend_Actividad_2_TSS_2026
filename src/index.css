@@ -1768,3 +1768,6 @@ th { background: var(--active); color: var(--ink-deep); }
 .indicator-sin_datos { color: var(--negative); background: var(--negative-soft); }
 .indicator-manual { color: var(--on-dark); background: var(--ink-selected); }
 .survey-question { grid-template-columns: minmax(0, 1fr); }
+
+.results-mode, .suggested-pairs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
+.results-mode [aria-pressed='true'], .suggested-pairs [aria-pressed='true'] { background: var(--brand-navy); border-color: var(--brand-navy); color: var(--on-dark); }
