@@ -4,15 +4,20 @@ import { ActionForm, Select, Resource } from './ui.jsx'
 import { ChiSquareSummary, RelationChart } from './ResultCharts.jsx'
 import { PairChart } from './VisualSummary.jsx'
 
-// Cruces habituales del estudio; solo se ofrecen los que tienen respuestas.
+// Cruces útiles para la acreditación (indicador entre paréntesis); solo se ofrecen los que tienen respuestas.
 const suggestions = [
-  ['T04', 'T06', 'Nivel de posgrado y financiamiento'],
-  ['T14', 'T08', 'Situación laboral e interés en posgrado'],
-  ['T14', 'T23', 'Situación laboral y satisfacción'],
-  ['X03', 'X05', 'Ocupación y posgrado deseado'],
-  ['E03', 'E06', 'Tamaño de la organización e intención de contratar'],
-  ['E05', 'E06', 'Contratación anterior e intención de contratar'],
-  ['E04', 'E07', 'Sector y formación requerida'],
+  ['T14', 'T24', '¿La formación concuerda con el trabajo, según la situación laboral? (I3.13)'],
+  ['T14', 'T23', '¿Cambia la satisfacción según la situación laboral? (I3.13)'],
+  ['T21', 'T24', '¿Quien consiguió empleo antes ve más concordancia? (I3.4)'],
+  ['T02', 'T14', '¿Hay diferencias de empleo por género? (I3.3)'],
+  ['T01', 'T09', '¿Qué área de posgrado interesa según la edad? (I3.9)'],
+  ['T14', 'T08', '¿Quién quiere hacer un posgrado? (I3.8)'],
+  ['T04', 'T06', '¿Cómo se financia cada nivel de posgrado? (I3.10)'],
+  ['X05', 'X06', '¿Qué nivel y área de posgrado se buscan? (I3.9)'],
+  ['E03', 'E06', '¿Qué tamaño de organización piensa contratar? (I3.11)'],
+  ['E05', 'E06', '¿Quien ya contrató volvería a hacerlo? (I3.11)'],
+  ['E04', 'E07', '¿Qué formación pide cada sector? (I3.12)'],
+  ['E05', 'P06', '¿Valora distinto la formación quien ya contrató? (I3.13)'],
 ]
 
 export default function CompareResults({datasetId, survey, fields, filters, version, onRefresh, selection, onSelectionChange}) {
