@@ -13,6 +13,7 @@ import Studies, {
 } from '@/pages/Studies.jsx'
 import Imports, { Upload, ImportDetail } from '@/pages/Imports.jsx'
 import Analytics from '@/pages/Results.jsx'
+import Indicators from '@/pages/Indicators.jsx'
 import Responses, { ResponseDetail } from '@/pages/Responses.jsx'
 import Schemas, {
   SchemaDetail,
@@ -51,6 +52,7 @@ export default function AppRoutes() {
             <Route index element={<StudyOverview />} />
             <Route path="importar" element={<Upload />} />
             <Route path="respuestas" element={<Responses />} />
+            <Route path="indicadores" element={<Indicators />} />
             <Route path="estadisticas" element={<Analytics />} />
             <Route path="invitaciones" element={<Invitations />} />
             <Route path="esquemas" element={<StudyBindings />} />

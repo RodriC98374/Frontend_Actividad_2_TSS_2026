@@ -1672,3 +1672,15 @@ td select {
 .result-card h2 { font-size:1.1rem; line-height:1.5; overflow-wrap:anywhere; }
 .result-card > .guided-details { margin:16px 24px; }
 @media (max-width:800px) { .results-grid { grid-template-columns:1fr; } .workflow-steps { gap:8px; } .workflow-steps li { flex:1 1 180px; } }
+
+.indicator-heading {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+}
+.indicator-con_datos {
+  color: var(--positive);
+  background: var(--positive-soft);
+}
