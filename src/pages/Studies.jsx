@@ -310,15 +310,18 @@ export function StudyOverview() {
 export function Invitations() {
   const { dataset } = useOutletContext()
   const [created, setCreated] = useState(null)
+  const [kind, setKind] = useState('single')
+  const shared = useResource(`/datasets/${dataset.id}/invitations`)
   const [message, setMessage] = useState('')
   const [error, setError] = useState(null)
   const [busy, setBusy] = useState(false)
-  async function revoke() {
+  async function revoke(id) {
     setBusy(true)
     setError(null)
     try {
-      await api.delete(`/invitations/${created.invitation.id}`)
-      setCreated(null)
+      await api.delete(`/invitations/${id}`)
+      if (created?.invitation.id === id) setCreated(null)
+      shared.reload()
       setMessage('La invitación fue revocada.')
     } catch (e) {
       setError(e)
@@ -333,14 +336,14 @@ export function Invitations() {
     <>
       <PageTitle
         title="Invitaciones"
-        description="Una invitación permite a un titulado o a un empleador enviar una respuesta a este estudio."
+        description="Invita a titulados o empleadores, uno por uno o con un enlace compartido."
       />
       <div className="settings-row">
         <div>
-          <h2>Crear un acceso individual</h2>
+          <h2>Crear un enlace</h2>
           <p>
-            El enlace es privado, admite un único envío y vence en el plazo
-            indicado. Guárdalo ahora: se muestra una sola vez.
+            El individual admite un único envío; el compartido, varios hasta
+            su máximo. Guárdalo ahora: se muestra una sola vez.
           </p>
           <p className="muted">
             El formulario adicional es provisional y solicita consentimiento
@@ -353,9 +356,14 @@ export function Invitations() {
             onSubmit={async (form) => {
               const result = await api.post(
                 `/datasets/${dataset.id}/invitations`,
-                { expires_in_hours: Number(form.get('hours')), survey_type: form.get('survey_type') },
+                {
+                  expires_in_hours: Number(form.get('hours')),
+                  survey_type: form.get('survey_type'),
+                  ...(kind === 'shared' && { max_responses: Number(form.get('max')) }),
+                },
               )
               setCreated(result.data)
+              shared.reload()
               setMessage('')
             }}
           >
@@ -368,6 +376,26 @@ export function Invitations() {
                 { value: 'empleadores', label: 'Empleadores' },
               ]}
             />
+            <Select
+              label="Tipo de enlace"
+              value={kind}
+              onChange={(e) => setKind(e.target.value)}
+              options={[
+                { value: 'single', label: 'Individual (una respuesta)' },
+                { value: 'shared', label: 'Compartido (varias respuestas)' },
+              ]}
+            />
+            {kind === 'shared' && (
+              <Field
+                label="Máximo de respuestas"
+                name="max"
+                type="number"
+                min={2}
+                max={1000}
+                defaultValue={50}
+                required
+              />
+            )}
             <Field
               label="Validez en horas"
               name="hours"
@@ -385,7 +413,7 @@ export function Invitations() {
           <h2>Invitación creada</h2>
           <p>
             Vence el {date(created.invitation.expires_at)}. Comparte el enlace
-            directamente con la persona invitada.
+            solo con quienes deban responder.
           </p>
           <Field label="Enlace privado" value={url} readOnly />
           <div className="actions">
@@ -402,12 +430,37 @@ export function Invitations() {
             >
               Copiar enlace
             </button>
-            <button className="button danger" disabled={busy} onClick={revoke}>
+            <button className="button danger" disabled={busy} onClick={() => revoke(created.invitation.id)}>
               {busy ? 'Revocando…' : 'Revocar invitación'}
             </button>
           </div>
         </section>
       )}
+      <Resource resource={shared}>
+        {shared.data?.data.length > 0 && (
+          <section className="panel">
+            <div className="panel-heading">
+              <h2>Enlaces compartidos</h2>
+            </div>
+            <Table headers={['Encuesta', 'Respuestas', 'Vence', '']}>
+              {shared.data.data.map((i) => (
+                <tr key={i.id}>
+                  <td>{surveyLabels[i.survey_type]}</td>
+                  <td>{number(i.responses_count)} de {number(i.max_responses)}</td>
+                  <td>{date(i.expires_at)}</td>
+                  <td>
+                    {i.revoked_at ? 'Revocado' : (
+                      <button className="button small danger" disabled={busy} onClick={() => revoke(i.id)}>
+                        Revocar
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+            </Table>
+          </section>
+        )}
+      </Resource>
       <ErrorNotice error={error} />
       {message && (
         <p role="status" className="notice">

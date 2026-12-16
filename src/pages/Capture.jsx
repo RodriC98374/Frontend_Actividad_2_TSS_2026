@@ -21,6 +21,8 @@ export default function Capture() {
   const [values, setValues] = useState({})
   const [step, setStep] = useState(0)
   const [sent, setSent] = useState(null)
+  // La misma clave en los reintentos evita guardar dos veces la misma respuesta.
+  const [submissionKey] = useState(() => crypto.randomUUID())
   const markDirty = useUnsavedChanges()
   useEffect(() => { markDirty(!sent && Object.keys(values).length > 0) }, [values, sent, markDirty])
   const [reload, setReload] = useState(0)
@@ -75,7 +77,7 @@ export default function Capture() {
     const answers = captureAnswers(schema.fields, values)
     const { data } = await api.post(
       '/capture/submissions',
-      { consent: true, answers },
+      { consent: true, answers, ...(schema.shared && { submission_key: submissionKey }) },
       { token },
     )
     setSent(data)
@@ -102,10 +104,14 @@ export default function Capture() {
         />
       ) : !schema ? (
         <Loading />
+      ) : !sent && schema.full ? (
+        <Empty title="Este enlace ya no admite respuestas">
+          Alcanzó su máximo. Pide un enlace nuevo a la persona responsable del estudio.
+        </Empty>
       ) : sent || schema.used ? (
         <Empty title="Tu respuesta fue recibida">
-          Gracias por participar en el seguimiento académico. Esta invitación ya
-          registró su respuesta.
+          Gracias por participar en el seguimiento académico. Tu respuesta quedó
+          registrada.
         </Empty>
       ) : (
         <>
