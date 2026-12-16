@@ -1756,3 +1756,15 @@ td select {
   .indicator-table tbody > tr:first-child td:nth-child(3) { grid-column: 2; grid-row: 2; }
   .indicator-table tbody > tr:first-child td:nth-child(4) { grid-column: 3; grid-row: 2; }
 }
+
+/* Color con función: fondo, encabezados y estados. */
+.sheet { background: var(--ground); }
+.panel { border-top: 3px solid var(--brand-navy); }
+.page-title h1 { color: var(--brand-navy); }
+.indicator-table thead th { background: var(--brand-navy); color: var(--on-dark); }
+.indicator-table tbody { background: var(--surface); }
+th { background: var(--active); color: var(--ink-deep); }
+.indicator-parcial { color: var(--warning); background: var(--warning-soft); }
+.indicator-sin_datos { color: var(--negative); background: var(--negative-soft); }
+.indicator-manual { color: var(--on-dark); background: var(--ink-selected); }
+.survey-question { grid-template-columns: minmax(0, 1fr); }

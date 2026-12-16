@@ -147,7 +147,6 @@ export default function Capture() {
             >
               {fields.map((f) => (
                 <div className="survey-question" key={f.id}>
-                  <span className="question-code">{f.id}</span>
                   <ValueInput
                     field={f}
                     value={values[f.id]}

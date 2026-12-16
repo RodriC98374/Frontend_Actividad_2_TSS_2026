@@ -25,7 +25,7 @@ test('el informe incluye evidencia, faltantes y la recomendación escrita', asyn
     const html = renderToStaticMarkup(createElement(Report, { dataset: { name: 'Prueba' }, rows, totals: { titulados: 0, empleadores: 2 }, notes: { 'I3.11': 'Ampliar convenios' }, date: '15/12/2026' }))
     assert.match(html, /1 respuesta válida de 2/)
     assert.match(html, /Ampliar convenios/)
-    assert.match(html, /Sin respuestas en: E06/)
+    assert.match(html, /Todavía sin respuestas sobre: intención de contratar/)
   } finally {
     await server.close()
   }

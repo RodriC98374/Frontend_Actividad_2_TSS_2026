@@ -1,13 +1,13 @@
 import { DataTable } from '@/components/ResultCharts.jsx'
 import { number, plural, surveyLabels } from '@/utils/format.js'
 import { shortTitle } from '@/utils/dashboard.js'
-import { indicatorStates } from '@/utils/indicators.js'
+import { indicatorStates, missingText } from '@/utils/indicators.js'
 
 function Evidence({ entry }) {
   const { field, result, survey } = entry
   return (
     <div className="report-evidence">
-      <h4>{field.id} · {shortTitle(field)}</h4>
+      <h4>{shortTitle(field)}</h4>
       <p>
         {surveyLabels[survey]}: {number(result.denominator)} {plural(result.denominator, 'respuesta válida', 'respuestas válidas')} de {number(result.total_responses)}.
       </p>
@@ -37,7 +37,7 @@ export default function CommitteeReport({ dataset, rows, totals, notes, date }) 
           <h2>{row.code} · {row.title}</h2>
           <p><strong>Estado:</strong> {indicatorStates[row.state]}</p>
           {row.manual && <p>{row.manual}</p>}
-          {row.missing.length > 0 && <p>Sin respuestas en: {row.missing.map((ids) => ids.join(' o ')).join(', ')}.</p>}
+          {row.missing.length > 0 && <p>Todavía sin respuestas sobre: {missingText(row.missing)}.</p>}
           {row.entries.map((e) => <Evidence key={e.field.id} entry={e} />)}
           <h3>Recomendación del equipo</h3>
           <p className="report-note">{notes[row.code]?.trim() || 'Sin recomendación registrada.'}</p>

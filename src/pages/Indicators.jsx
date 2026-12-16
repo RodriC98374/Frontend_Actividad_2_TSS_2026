@@ -4,7 +4,7 @@ import CommitteeReport from '@/components/CommitteeReport.jsx'
 import useResource from '@/hooks/useResource.js'
 import { PageTitle, Resource } from '@/components/ui.jsx'
 import { ResultCard } from '@/pages/Results.jsx'
-import { evaluateIndicators, indicatorStates } from '@/utils/indicators.js'
+import { evaluateIndicators, indicatorStates, missingText } from '@/utils/indicators.js'
 
 export default function Indicators() {
   const { dataset } = useOutletContext()
@@ -52,7 +52,8 @@ export default function Indicators() {
         }
       />
       <p className="muted">
-        Relación provisional con las preguntas, pendiente de aprobar. «Con datos» no significa que el indicador se cumpla.
+        Cada fila es un indicador de la lista de acreditación ARCUSUR: «I3.1» es el indicador 1 del criterio 3
+        (mercado laboral). La relación con las preguntas es provisional. «Con datos» no significa que el indicador se cumpla.
       </p>
       <Resource resource={graduates}>
         <Resource resource={employers}>
@@ -81,7 +82,7 @@ export default function Indicators() {
                       <td colSpan={4} className="indicator-detail">
                         {row.manual && <p>{row.manual}</p>}
                         {row.missing.length > 0 && (
-                          <p className="muted">Sin respuestas en: {row.missing.map((ids) => ids.join(' o ')).join(', ')}.</p>
+                          <p className="muted">Todavía sin respuestas sobre: {missingText(row.missing)}.</p>
                         )}
                         {row.entries.map((e) => (
                           <ResultCard key={e.field.id} entry={e} datasetId={dataset.id} survey={e.survey} filters={[]} />

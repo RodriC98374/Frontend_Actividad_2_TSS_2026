@@ -3,6 +3,7 @@ import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
 import useResource from '@/hooks/useResource.js'
 import { api } from '@/services/api.js'
 import { ActionForm, PageTitle, Resource, Select, Field, Empty } from '@/components/ui.jsx'
+import { resultsCsv, downloadCsv } from '@/utils/exportAll.js'
 import { number, label, plural } from '@/utils/format.js'
 import { topics, topicFor, populationFilter } from '@/utils/workflow.js'
 import VisualSummary from '@/components/VisualSummary.jsx'
@@ -32,7 +33,7 @@ export default function Results() {
   const metrics = headlineMetrics(data?.results || [])
   const groups = Object.entries(topics).filter(([id]) => id !== 'all').map(([id,title]) => ({id,title,entries:visible.filter(e => topicFor(e.field.id) === id)})).filter(g => g.entries.length)
   return <>
-    <PageTitle title="Resultados" />
+    <PageTitle title="Resultados" actions={<button className="button primary" disabled={!data?.results.length} onClick={() => downloadCsv(resultsCsv([{ survey, results: data.results }]), `resultados-${survey}.csv`)}>Descargar todas las preguntas</button>} />
     <section className="panel padded">
       <div className="form-grid">
         <Select label="Encuesta" value={survey} onChange={e => { setSurvey(e.target.value); setTopic('all'); setFilters([]); setPopulation(''); setValue('') }} options={[{value:'titulados',label:'Titulados'},{value:'empleadores',label:'Empleadores'}]} />

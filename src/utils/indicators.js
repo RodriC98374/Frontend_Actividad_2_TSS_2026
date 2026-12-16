@@ -2,7 +2,7 @@
 // Cada grupo es una parte del indicador; dentro del grupo las preguntas son alternativas.
 export const indicators = [
   { code: 'I3.1', title: 'Perfil demográfico de titulados', groups: [['T01'], ['T02']] },
-  { code: 'I3.2', title: 'Antigüedad y trayectoria profesional', groups: [['T12']], manual: 'El tiempo de desempleo (T13) no tiene una unidad confirmada.' },
+  { code: 'I3.2', title: 'Antigüedad y trayectoria profesional', groups: [['T12']], manual: 'El tiempo sin empleo no se grafica: falta confirmar si se mide en meses o años.' },
   { code: 'I3.3', title: 'Situación ocupacional actual', groups: [['T14', 'X03']] },
   { code: 'I3.4', title: 'Tiempo hasta el primer empleo del área', groups: [['T21']] },
   { code: 'I3.5', title: 'Movilidad y rotación laboral', groups: [['T22']] },
@@ -14,10 +14,13 @@ export const indicators = [
   { code: 'I3.11', title: 'Demanda laboral de empleadores', groups: [['E05'], ['E06']] },
   { code: 'I3.12', title: 'Cargos y niveles requeridos', groups: [['E09'], ['E07']] },
   { code: 'I3.13', title: 'Pertinencia curricular y asignaturas', groups: [['T23'], ['T24'], ['T27'], ['T29']] },
-  { code: 'I3.14', title: 'Competencias técnicas y tendencias', groups: [], manual: 'E10 y E11 son texto libre: hay que leer y clasificar las respuestas.' },
-  { code: 'I3.15', title: 'Competencias transversales, ética y valores', groups: [['P09']], manual: 'E12 es texto libre: hay que leer y clasificar las respuestas.' },
+  { code: 'I3.14', title: 'Competencias técnicas y tendencias', groups: [], manual: 'Las tecnologías y herramientas se responden por escrito: hay que leerlas y clasificarlas.' },
+  { code: 'I3.15', title: 'Competencias transversales, ética y valores', groups: [['P09']], manual: 'Las competencias se responden por escrito: hay que leerlas y clasificarlas.' },
   { code: 'I3.16', title: 'Articulación con autoevaluación y plan estratégico', groups: [], manual: 'No se mide con las encuestas: lo redacta el equipo con su respaldo.' },
 ]
+
+const questionNames = {"T01": "edad", "T02": "género", "T04": "nivel de posgrado cursado", "T05": "dónde lo cursó", "T06": "cómo lo financió", "T08": "interés en posgrado", "T09": "área de posgrado de interés", "T10": "institución preferida", "T12": "años de vida profesional", "T14": "situación laboral", "T15": "origen del emprendimiento", "T16": "qué produce el emprendimiento", "T18": "satisfacción con el negocio", "T21": "tiempo hasta el primer empleo", "T22": "cantidad de empleos", "T23": "satisfacción con la formación", "T24": "concordancia con el trabajo", "T27": "asignaturas útiles", "T29": "asignaturas poco útiles", "X03": "situación laboral", "X06": "área de interés", "X07": "financiamiento previsto", "E05": "contratación en los últimos 5 años", "E06": "intención de contratar", "E07": "nivel de formación que piden", "E09": "cargos que ocupan", "P09": "valores y actitudes"}
+export const missingText = (missing) => [...new Set(missing.map((ids) => questionNames[ids[0]] || ids[0]))].join(', ')
 
 export const indicatorStates = {
   con_datos: 'Con datos',
