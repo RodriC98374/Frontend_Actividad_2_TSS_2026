@@ -142,23 +142,6 @@ export default function Studies() {
           </Empty>
         ) : null}
       </Resource>
-      <section className="workflow-strip" aria-label="Proceso de trabajo">
-        <div>
-          <span>01</span>
-          <h3>Organiza el estudio</h3>
-          <p>Define el nombre y el periodo de la encuesta.</p>
-        </div>
-        <div>
-          <span>02</span>
-          <h3>Revisa los datos</h3>
-          <p>Configura las columnas y confirma qué filas incorporar.</p>
-        </div>
-        <div>
-          <span>03</span>
-          <h3>Consulta la evidencia</h3>
-          <p>Analiza respuestas incluidas y exporta resultados.</p>
-        </div>
-      </section>
     </>
   )
 }

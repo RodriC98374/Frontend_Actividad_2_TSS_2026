@@ -1725,3 +1725,34 @@ td select {
   gap: 4px;
   margin-top: 12px;
 }
+
+/* Estilo sobrio: esquinas rectas, sin sombras ni bloques destacados. */
+.panel, .empty, .toolbar, .notice, .capture-steps, .tabs, .tabs a, .tabs button,
+.results-tabs button, .login-story { border-radius: var(--radius); }
+.stat-strip > div:first-child { background: var(--surface); color: var(--text); }
+.stat-strip > div:first-child span, .stat-strip > div:first-child small { color: var(--muted); }
+.stat-strip > div:first-child strong { color: var(--text); }
+.topbar { border-bottom: 2px solid var(--brand-red); }
+.tabs { flex-wrap: wrap; overflow: visible; gap: 0 var(--space-4); padding: 0; background: none; border-bottom: 1px solid var(--border); }
+.tabs a, .tabs button { padding: 10px 4px; border-bottom: 2px solid transparent; border-radius: 0; }
+.tabs .active { background: none; color: var(--brand-navy); border-bottom-color: var(--brand-red); }
+.indicator-totals { margin: 16px 0; font-weight: 500; }
+.indicator-table { width: 100%; border-collapse: collapse; background: var(--surface); }
+.indicator-table th, .indicator-table td { padding: 10px 8px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: middle; }
+.indicator-code { white-space: nowrap; font-family: var(--font-mono); }
+.indicator-detail { background: var(--raised); }
+@media (max-width: 767px) {
+  .tabs a, .tabs button { padding: 6px 4px; min-height: 36px; }
+  .indicator-table, .indicator-table tbody, .indicator-table td { display: block; }
+  .indicator-table thead { display: none; }
+  .indicator-table tbody > tr:first-child {
+    display: grid;
+    grid-template-columns: 4em 1fr auto;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .indicator-table tbody > tr:first-child td { border: 0; position: static; max-width: none; background: none; }
+  .indicator-table tbody > tr:first-child td:nth-child(2) { grid-column: 2 / 4; }
+  .indicator-table tbody > tr:first-child td:nth-child(3) { grid-column: 2; grid-row: 2; }
+  .indicator-table tbody > tr:first-child td:nth-child(4) { grid-column: 3; grid-row: 2; }
+}

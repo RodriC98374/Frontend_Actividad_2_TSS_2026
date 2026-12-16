@@ -4,7 +4,6 @@ import CommitteeReport from '@/components/CommitteeReport.jsx'
 import useResource from '@/hooks/useResource.js'
 import { PageTitle, Resource } from '@/components/ui.jsx'
 import { ResultCard } from '@/pages/Results.jsx'
-import { number, plural } from '@/utils/format.js'
 import { evaluateIndicators, indicatorStates } from '@/utils/indicators.js'
 
 export default function Indicators() {
@@ -37,6 +36,7 @@ export default function Indicators() {
     titulados: graduates.data?.data.total_responses,
     empleadores: employers.data?.data.total_responses,
   }
+  const [open, setOpen] = useState(null)
   const rows = evaluateIndicators([...withSurvey(graduates, 'titulados'), ...withSurvey(employers, 'empleadores')])
   return (
     <>
@@ -51,47 +51,53 @@ export default function Indicators() {
           </button>
         }
       />
-      <p className="notice">
-        Relación provisional, pendiente de aprobar con el docente. «Con datos» significa que hay
-        respuestas para revisar, no que el indicador se cumpla.
+      <p className="muted">
+        Relación provisional con las preguntas, pendiente de aprobar. «Con datos» no significa que el indicador se cumpla.
       </p>
       <Resource resource={graduates}>
         <Resource resource={employers}>
-          <div className="stat-strip">
-            {Object.entries(indicatorStates).map(([state, title]) => (
-              <div key={state}>
-                <span>{title}</span>
-                <strong>{number(rows.filter((r) => r.state === state).length)}</strong>
-              </div>
-            ))}
+          <p className="indicator-totals">
+            {Object.entries(indicatorStates).map(([state, title]) => `${title}: ${rows.filter((r) => r.state === state).length}`).join(' · ')}
+          </p>
+          <div className="table-scroll">
+            <table className="indicator-table">
+              <thead>
+                <tr><th>Código</th><th>Indicador</th><th>Estado</th><th>Detalle</th></tr>
+              </thead>
+              {rows.map((row) => (
+                <tbody key={row.code}>
+                  <tr>
+                    <td className="indicator-code">{row.code}</td>
+                    <td>{row.title}</td>
+                    <td><span className={`status indicator-${row.state}`}>{indicatorStates[row.state]}</span></td>
+                    <td>
+                      <button className="button small" aria-expanded={open === row.code} onClick={() => setOpen(open === row.code ? null : row.code)}>
+                        {open === row.code ? 'Cerrar' : 'Ver'}
+                      </button>
+                    </td>
+                  </tr>
+                  {open === row.code && (
+                    <tr>
+                      <td colSpan={4} className="indicator-detail">
+                        {row.manual && <p>{row.manual}</p>}
+                        {row.missing.length > 0 && (
+                          <p className="muted">Sin respuestas en: {row.missing.map((ids) => ids.join(' o ')).join(', ')}.</p>
+                        )}
+                        {row.entries.map((e) => (
+                          <ResultCard key={e.field.id} entry={e} datasetId={dataset.id} survey={e.survey} filters={[]} />
+                        ))}
+                        <label className="indicator-note">
+                          Recomendación del equipo
+                          <textarea rows={3} maxLength={3000} value={notes[row.code] || ''} onChange={(e) => setNote(row.code, e.target.value)} />
+                        </label>
+                        <small className="muted">Se guarda solo en este navegador.</small>
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              ))}
+            </table>
           </div>
-          {rows.map((row) => (
-            <section className="panel padded indicator" key={row.code}>
-              <div className="indicator-heading">
-                <h2>{row.code} · {row.title}</h2>
-                <span className={`status indicator-${row.state}`}>{indicatorStates[row.state]}</span>
-              </div>
-              {row.manual && <p className="muted">{row.manual}</p>}
-              {row.missing.length > 0 && (
-                <p className="muted">Sin respuestas en: {row.missing.map((ids) => ids.join(' o ')).join(', ')}.</p>
-              )}
-              {row.entries.length > 0 && (
-                <details className="guided-details">
-                  <summary>
-                    Ver evidencia ({row.entries.length} {plural(row.entries.length, 'pregunta', 'preguntas')})
-                  </summary>
-                  {row.entries.map((e) => (
-                    <ResultCard key={e.field.id} entry={e} datasetId={dataset.id} survey={e.survey} filters={[]} />
-                  ))}
-                </details>
-              )}
-              <label className="indicator-note">
-                Recomendación del equipo
-                <textarea rows={2} maxLength={3000} value={notes[row.code] || ''} onChange={(e) => setNote(row.code, e.target.value)} />
-              </label>
-              <small className="muted">Se guarda solo en este navegador.</small>
-            </section>
-          ))}
         </Resource>
       </Resource>
       </div>

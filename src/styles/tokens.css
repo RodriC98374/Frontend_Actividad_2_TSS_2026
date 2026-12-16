@@ -34,9 +34,9 @@
   --positive-soft: #e3f3e9;
   --warning: #805112;
   --warning-soft: #fcf3dd;
-  --radius-control: 6px;
-  --radius: 8px;
-  --radius-sheet: 16px;
+  --radius-control: 3px;
+  --radius: 3px;
+  --radius-sheet: 0px;
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -46,8 +46,8 @@
   --gap: var(--space-6);
   --sidebar-width: 240px;
   --control-height: 44px;
-  --shadow-panel: 0 2px 8px rgb(23 35 38 / 5%);
-  --shadow-sheet: 0 4px 20px rgb(23 35 38 / 6%);
+  --shadow-panel: none;
+  --shadow-sheet: none;
   --shadow-menu: 0 8px 24px rgb(23 35 38 / 10%);
   --motion-fast: 160ms ease;
 }

@@ -82,18 +82,12 @@ export default function Layout() {
       </aside>
       <div className="app-body">
         <div className="topbar">
-          <span>Taller de Simulación de Sistemas</span>
-          <span>
-            Plataforma de encuestas <span className="version-mark">v1</span>
-          </span>
+          <span>Universidad Mayor de San Simón · Ingeniería de Sistemas</span>
         </div>
         <main id="contenido" className="sheet">
           <ErrorNotice error={error} />
           <Outlet />
         </main>
-        <footer className="app-footer">
-          Datos originales, revisión e incorporación con trazabilidad.
-        </footer>
       </div>
     </div>
   )
