@@ -14,6 +14,7 @@ import { useAuth } from '@/context/auth.js'
 import {
   ActionForm,
   Field,
+  Select,
   PageTitle,
   Resource,
   Empty,
@@ -295,7 +296,7 @@ export function StudyOverview() {
                 <Icon name="plus" />
                 <div>
                   <strong>Recibir una nueva respuesta</strong>
-                  <small>Invitación privada para un titulado</small>
+                  <small>Invitación privada para un titulado o empleador</small>
                 </div>
                 <Icon name="arrow" />
               </Link>
@@ -368,7 +369,7 @@ export function Invitations() {
     <>
       <PageTitle
         title="Invitaciones"
-        description="Una invitación permite a un titulado enviar una respuesta a este estudio."
+        description="Una invitación permite a un titulado o a un empleador enviar una respuesta a este estudio."
       />
       <div className="settings-row">
         <div>
@@ -388,12 +389,21 @@ export function Invitations() {
             onSubmit={async (form) => {
               const result = await api.post(
                 `/datasets/${dataset.id}/invitations`,
-                { expires_in_hours: Number(form.get('hours')) },
+                { expires_in_hours: Number(form.get('hours')), survey_type: form.get('survey_type') },
               )
               setCreated(result.data)
               setMessage('')
             }}
           >
+            <Select
+              label="Encuesta"
+              name="survey_type"
+              defaultValue="titulados"
+              options={[
+                { value: 'titulados', label: 'Titulados' },
+                { value: 'empleadores', label: 'Empleadores' },
+              ]}
+            />
             <Field
               label="Validez en horas"
               name="hours"
@@ -411,7 +421,7 @@ export function Invitations() {
           <h2>Invitación creada</h2>
           <p>
             Vence el {date(created.invitation.expires_at)}. Comparte el enlace
-            directamente con el titulado.
+            directamente con la persona invitada.
           </p>
           <Field label="Enlace privado" value={url} readOnly />
           <div className="actions">

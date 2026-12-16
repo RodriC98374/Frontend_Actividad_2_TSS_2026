@@ -10,7 +10,7 @@ import {
   PageTitle,
 } from '@/components/ui.jsx'
 import { ValueInput } from '@/components/SurveyControls.jsx'
-import { captureAnswers, isCaptureFieldVisible, clearInvitationFragment } from '@/utils/survey.js'
+import { captureAnswers, captureSteps, isCaptureFieldVisible, clearInvitationFragment } from '@/utils/survey.js'
 
 export default function Capture() {
   const [token] = useState(() =>
@@ -47,20 +47,10 @@ export default function Capture() {
       return next
     })
   }
-  const groups = [
-    'Trayectoria académica',
-    'Encuesta de titulados',
-    'Contacto y confirmación',
-  ]
-  const fields =
-    schema?.fields.filter((f) => {
-      if (!isCaptureFieldVisible(f.id, values)) return false
-      return step === 0
-        ? f.id.startsWith('X')
-        : step === 1
-          ? f.id.startsWith('T') && !['T31', 'T32', 'T33', 'T34'].includes(f.id)
-          : ['T31', 'T32', 'T33', 'T34'].includes(f.id)
-    }) || []
+  const employer = schema?.survey_type === 'empleadores'
+  const steps = captureSteps(schema?.survey_type, schema?.fields || [])
+  const groups = steps.map((s) => s.title)
+  const fields = steps[step].fields.filter((f) => isCaptureFieldVisible(f.id, values))
   async function submit() {
     const required = fields.filter(
       (f) =>
@@ -121,7 +111,9 @@ export default function Capture() {
         <>
           <PageTitle
             title={groups[step]}
-            description="Tus respuestas ayudarán a comprender la trayectoria de los titulados."
+            description={employer
+              ? 'Tus respuestas ayudarán a mejorar la formación de Ingeniería de Sistemas.'
+              : 'Tus respuestas ayudarán a comprender la trayectoria de los titulados.'}
           />
           {schema.provisional && (
             <div className="notice">

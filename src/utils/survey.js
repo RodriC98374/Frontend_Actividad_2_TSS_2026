@@ -67,6 +67,25 @@ export function captureAnswers(fields, values) {
     if (!isCaptureFieldVisible(field.id, answers)) answers[field.id] = null
   return answers
 }
+const byPrefix = (...prefixes) => (f) => prefixes.some((p) => f.id.startsWith(p))
+const contactIds = ['T31', 'T32', 'T33', 'T34']
+const captureStepsBySurvey = {
+  titulados: [
+    ['Trayectoria académica', byPrefix('X')],
+    ['Encuesta de titulados', (f) => f.id.startsWith('T') && !contactIds.includes(f.id)],
+    ['Contacto y confirmación', (f) => contactIds.includes(f.id)],
+  ],
+  empleadores: [
+    ['Datos de la organización', (f) => (f.id.startsWith('E') && f.id !== 'E00' && f.id < 'E10') || f.id === 'cargos_otro_texto'],
+    ['Necesidades y valoración', (f) => byPrefix('P', 'V')(f) || ['E10', 'E11', 'E12'].includes(f.id)],
+    ['Contacto y confirmación', (f) => f.id === 'E00'],
+  ],
+}
+export function captureSteps(surveyType, fields) {
+  return (captureStepsBySurvey[surveyType] || captureStepsBySurvey.titulados).map(
+    ([title, belongs]) => ({ title, fields: fields.filter(belongs) }),
+  )
+}
 // Preserve the router's history entry while removing the private invitation fragment.
 export function clearInvitationFragment(browserWindow = window) {
   const { history, location } = browserWindow

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { suggestMapping, simpleReviewColumns, topicFor, populationFilter } from '../src/utils/workflow.js'
-import { clearInvitationFragment } from '../src/utils/survey.js'
+import { clearInvitationFragment, captureSteps } from '../src/utils/survey.js'
 
 test('retirar el token de invitación conserva la entrada del enrutador y la consulta pública', () => {
   const routerState = {idx:2,key:'capture-route',usr:{from:'/estudios'}}
@@ -47,4 +47,10 @@ test('la selección de población conserva años exactos y códigos sin filtros 
   assert.deepEqual(populationFilter({id:'T14',type:'category'}, 'sin_trabajo'), [{field_id:'T14',operator:'eq',value:'sin_trabajo'}])
   assert.deepEqual(populationFilter(undefined, ''), [])
   assert.throws(() => populationFilter({id:'X01',type:'number'}, 'foo'))
+})
+
+test('el formulario de empleadores reparte sus preguntas en tres pasos sin perder ninguna', () => {
+  const ids = ['E00', 'E01', 'E09', 'E10', 'P01', 'V08', 'cargos_otro_texto']
+  const steps = captureSteps('empleadores', ids.map((id) => ({ id })))
+  assert.deepEqual(steps.map((s) => s.fields.map((f) => f.id)), [['E01', 'E09', 'cargos_otro_texto'], ['E10', 'P01', 'V08'], ['E00']])
 })
