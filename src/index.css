@@ -1684,3 +1684,44 @@ td select {
   color: var(--positive);
   background: var(--positive-soft);
 }
+
+.print-only {
+  display: none;
+}
+.report-note {
+  white-space: pre-wrap;
+}
+@media print {
+  .print-only {
+    display: block;
+  }
+  .screen-only,
+  .sidebar,
+  .mobile-header,
+  .topbar,
+  .app-footer,
+  .breadcrumb,
+  .tabs {
+    display: none !important;
+  }
+  .app-shell,
+  .app-body {
+    display: block;
+    margin: 0;
+    padding: 0;
+  }
+  .report-evidence,
+  .report-indicator h2,
+  .report-indicator h3 {
+    break-inside: avoid;
+    break-after: avoid;
+  }
+  .report-indicator {
+    margin-top: 24px;
+  }
+}
+.indicator-note {
+  display: grid;
+  gap: 4px;
+  margin-top: 12px;
+}
