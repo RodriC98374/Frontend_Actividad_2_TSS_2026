@@ -115,7 +115,7 @@ export default function Studies() {
                   </td>
                   <td>{date(item.created_at)}</td>
                   <td>
-                    <Link className="button small" to={`/estudios/${item.id}`}>
+                    <Link className="button small" to={`/estudios/${item.id}/estadisticas`}>
                       Abrir
                       <Icon name="arrow" size={14} />
                     </Link>
@@ -179,12 +179,11 @@ export function StudyLayout() {
           </div>
           <nav className="tabs" aria-label="Secciones del estudio">
             {[
+              ['/estadisticas', 'Resultados'],
               ['', 'Resumen'],
               ['/importar', 'Importar archivo'],
               ['/respuestas', 'Respuestas'],
-              ['/estadisticas', 'Estadísticas'],
               ['/invitaciones', 'Invitaciones'],
-              ['/esquemas', 'Esquemas asociados'],
             ].map(([path, text]) => (
               <NavLink
                 end={path === ''}
@@ -239,12 +238,8 @@ export function StudyOverview() {
             <span>Respuestas excluidas</span>
             <strong>{number(excluded)}</strong>
           </div>
-          <div>
-            <span>Versión de datos</span>
-            <strong>{number(summary.data?.data.data_version)}</strong>
-          </div>
         </div>
-        <div className="two-columns">
+        <div>
           <section className="panel">
             <div className="panel-heading">
               <h2>Origen de las respuestas</h2>
@@ -278,37 +273,6 @@ export function StudyOverview() {
                 </p>
               </div>
             )}
-          </section>
-          <section className="panel">
-            <div className="panel-heading">
-              <h2>Trabajo con este estudio</h2>
-            </div>
-            <div className="task-links">
-              {user.can_import_files ? <Link to="importar">
-                <Icon name="upload" />
-                <div>
-                  <strong>Cargar y revisar un archivo</strong>
-                  <small>Excel o CSV, con configuración de columnas</small>
-                </div>
-                <Icon name="arrow" />
-              </Link> : <p className="panel-note">La carga y configuración de archivos requieren permiso adicional. Solicítalo al administrador.</p>}
-              <Link to="invitaciones">
-                <Icon name="plus" />
-                <div>
-                  <strong>Recibir una nueva respuesta</strong>
-                  <small>Invitación privada para un titulado o empleador</small>
-                </div>
-                <Icon name="arrow" />
-              </Link>
-              <Link to="estadisticas">
-                <Icon name="chart" />
-                <div>
-                  <strong>Analizar y exportar</strong>
-                  <small>Distribuciones, números y cruces</small>
-                </div>
-                <Icon name="arrow" />
-              </Link>
-            </div>
           </section>
         </div>
       </Resource>
@@ -455,17 +419,13 @@ export function Invitations() {
 }
 
 export function Help() {
-  const resource = useResource('/capabilities')
-  const me = useResource('/auth/me')
-  const { user } = useAuth()
-  const limits = resource.data?.data.limits
   return (
     <>
       <PageTitle
-        title="Guía y capacidades"
+        title="Guía"
         description="Cómo preparar, revisar y analizar las encuestas."
       />
-      <div className="two-columns">
+      <div>
         <section className="panel padded">
           <h2>Del archivo a los resultados</h2>
           <ol className="guide-list">
@@ -495,44 +455,6 @@ export function Help() {
             </li>
           </ol>
         </section>
-        <section className="panel padded">
-          <h2>Tu acceso</h2>
-          <Resource resource={me}>
-            <p>{me.data?.data.name || user.name}</p>
-            <p>
-              {(me.data?.data || user).can_import_files ? 'Puedes cargar y configurar archivos originales. ' : 'La carga de archivos requiere permiso de importación. '}
-              {(me.data?.data || user).can_view_contacts ? 'Puedes consultar contactos.' : 'No tienes acceso a contactos.'}
-            </p>
-          </Resource>
-          <h2>Límites del servidor</h2>
-          <Resource resource={resource}>
-            {limits && (
-              <dl className="detail-list">
-                <dt>Formatos</dt>
-                <dd>{resource.data.data.formats.join(', ').toUpperCase()}</dd>
-                <dt>Tamaño máximo</dt>
-                <dd>{number(limits.max_bytes / 1024 / 1024)} MB</dd>
-                <dt>Filas por archivo</dt>
-                <dd>{number(limits.max_rows)}</dd>
-                <dt>Columnas por hoja</dt>
-                <dd>{number(limits.max_columns)}</dd>
-                <dt>Hojas</dt>
-                <dd>{number(limits.max_sheets)}</dd>
-                <dt>Celdas</dt>
-                <dd>{number(limits.max_cells)}</dd>
-              </dl>
-            )}
-          </Resource>
-        </section>
-      </div>
-      <div className="notice">
-        <strong>Variables configurables</strong>
-        <p>
-          El registro de esquemas permite definir y publicar versiones. Su
-          conexión con la importación, el formulario y las estadísticas sigue
-          pendiente en el backend. Esos flujos usan los catálogos de titulados y
-          empleadores.
-        </p>
       </div>
     </>
   )

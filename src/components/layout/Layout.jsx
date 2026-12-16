@@ -56,18 +56,10 @@ export default function Layout() {
             <Icon name="upload" />
             Importaciones
           </NavLink>
-          <NavLink to="/esquemas">
-            <Icon name="grid" />
-            Variables y esquemas
-          </NavLink>
-          <NavLink to="/perfiles">
-            <Icon name="file" />
-            Perfiles de importación
-          </NavLink>
           <p className="nav-label">Sistema</p>
           <NavLink to="/ayuda">
             <Icon name="help" />
-            Guía y capacidades
+            Guía
           </NavLink>
         </nav>
         <div className="sidebar-bottom">

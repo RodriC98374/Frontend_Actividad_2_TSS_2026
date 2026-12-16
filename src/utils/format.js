@@ -1,3 +1,4 @@
+export const plural = (n, one, many) => (Number(n) === 1 ? one : many)
 export const surveyLabels = {
   titulados: 'Titulados',
   empleadores: 'Empleadores',

@@ -40,6 +40,8 @@ export function isCaptureFieldVisible(id, answers) {
     T34: 'T31',
   }
   if (conditions[id] && answers[conditions[id]] !== true) return false
+  if (id === 'cargos_otro_texto' && !answers.E09?.includes('otros_texto_de_otra_respuesta'))
+    return false
   if (
     ['T15', 'T16', 'T17', 'T18', 'T19'].includes(id) &&
     answers.T14 !== 'emprendimiento_tiempo_completo'

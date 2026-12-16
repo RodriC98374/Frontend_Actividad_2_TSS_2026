@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { suggestMapping, simpleReviewColumns, topicFor, populationFilter } from '../src/utils/workflow.js'
-import { clearInvitationFragment, captureSteps } from '../src/utils/survey.js'
+import { clearInvitationFragment, captureSteps, captureAnswers } from '../src/utils/survey.js'
 
 test('retirar el token de invitación conserva la entrada del enrutador y la consulta pública', () => {
   const routerState = {idx:2,key:'capture-route',usr:{from:'/estudios'}}
@@ -53,4 +53,12 @@ test('el formulario de empleadores reparte sus preguntas en tres pasos sin perde
   const ids = ['E00', 'E01', 'E09', 'E10', 'P01', 'V08', 'cargos_otro_texto']
   const steps = captureSteps('empleadores', ids.map((id) => ({ id })))
   assert.deepEqual(steps.map((s) => s.fields.map((f) => f.id)), [['E01', 'E09', 'cargos_otro_texto'], ['E10', 'P01', 'V08'], ['E00']])
+})
+
+test('«Otro cargo» solo se pide y se envía cuando se marca Otros', () => {
+  const fields = [{ id: 'E09' }, { id: 'cargos_otro_texto' }]
+  const sin = captureAnswers(fields, { E09: ['consultor_tecnologico'], cargos_otro_texto: 'x' })
+  const con = captureAnswers(fields, { E09: ['otros_texto_de_otra_respuesta'], cargos_otro_texto: 'x' })
+  assert.equal(sin.cargos_otro_texto, null)
+  assert.equal(con.cargos_otro_texto, 'x')
 })

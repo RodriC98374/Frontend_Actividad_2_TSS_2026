@@ -3,7 +3,7 @@ import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
 import useResource from '@/hooks/useResource.js'
 import { api } from '@/services/api.js'
 import { ActionForm, PageTitle, Resource, Select, Field, Empty } from '@/components/ui.jsx'
-import { number, label } from '@/utils/format.js'
+import { number, label, plural } from '@/utils/format.js'
 import { topics, topicFor, populationFilter } from '@/utils/workflow.js'
 import VisualSummary from '@/components/VisualSummary.jsx'
 import { shortTitle } from '@/utils/dashboard.js'
@@ -71,7 +71,7 @@ export function ResultCard({ entry, datasetId, survey, filters }) {
   const { field, kind, result: data } = entry
   const [chart, setChart] = useState(kind === 'distribution' ? defaultChart(entry) : 'bars')
   return <section className="panel result-card">
-    <div className="panel-heading"><div><small className="eyebrow">{topics[topicFor(field.id)]}</small><h2>{shortTitle(field)}</h2><p>{number(data.denominator)} respuestas válidas de {number(data.total_responses)} seleccionadas</p></div></div>
+    <div className="panel-heading"><div><small className="eyebrow">{topics[topicFor(field.id)]}</small><h2>{shortTitle(field)}</h2><p>{number(data.denominator)} {plural(data.denominator, 'respuesta válida', 'respuestas válidas')} de {number(data.total_responses)} seleccionadas</p></div></div>
     {data.denominator === 0 ? <p className="panel-note">No hay respuestas válidas para esta pregunta en la selección actual.</p> : kind === 'distribution'
       ? <><details className="chart-controls"><summary>Cambiar gráfico</summary><Select label="Ver como" value={chartOptions(entry).includes(chart) ? chart : defaultChart(entry)} onChange={e => setChart(e.target.value)} options={chartOptions(entry).map(value => ({value,label:({bars:'Barras',columns:'Columnas',pie:'Torta'})[value]}))} /></details><DistributionChart data={data} type={chartOptions(entry).includes(chart) ? chart : defaultChart(entry)} title={field.label} /><details className="guided-details chart-data"><summary>Ver tabla de datos</summary><DataTable items={data.items} /></details></>
       : <dl className="metrics-grid">{[['mean','Promedio'],['min','Mínimo'],['max','Máximo']].map(([k,t]) => <div key={k}><dt>{t}</dt><dd>{number(data[k])}</dd></div>)}</dl>}

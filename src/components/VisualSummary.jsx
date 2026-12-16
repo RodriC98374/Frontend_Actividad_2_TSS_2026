@@ -3,7 +3,7 @@ import { Resource } from './ui.jsx'
 import { DistributionChart, ThemeChart, RelationChart } from './ResultCharts.jsx'
 import { chartColor, defaultChart } from '@/utils/charts.js'
 import { dashboardCards, shortTitle } from '@/utils/dashboard.js'
-import { number } from '@/utils/format.js'
+import { number, plural } from '@/utils/format.js'
 
 export function PairChart({data, type}) {
   const max = Math.max(1,...data.cells.map(c => c.count))
@@ -11,7 +11,7 @@ export function PairChart({data, type}) {
     {type === 'stacked' ? data.rows.map(row => {
       const cells = data.columns.map(column => data.cells.find(c => c.row_code === row.code && c.column_code === column.code))
       const total = cells.reduce((n,c) => n + (c?.count || 0),0)
-      return <div className="pair-stack" key={row.code}><strong>{row.label} <small>· {number(total)} personas</small></strong>{total ? <div className="stacked-track">{cells.map((cell,i) => <span key={data.columns[i].code} style={{flexBasis:`${100*(cell?.count || 0)/total}%`,background:chartColor(data.columns[i].code,i)}} title={`${data.columns[i].label}: ${cell?.count || 0}`}>{100*(cell?.count || 0)/total >= 12 ? `${Math.round(100*cell.count/total)} %` : ''}</span>)}</div> : <p>Sin pares válidos</p>}</div>
+      return <div className="pair-stack" key={row.code}><strong>{row.label} <small>· {number(total)} {plural(total, 'persona', 'personas')}</small></strong>{total ? <div className="stacked-track">{cells.map((cell,i) => <span key={data.columns[i].code} style={{flexBasis:`${100*(cell?.count || 0)/total}%`,background:chartColor(data.columns[i].code,i)}} title={`${data.columns[i].label}: ${cell?.count || 0}`}>{100*(cell?.count || 0)/total >= 12 ? `${Math.round(100*cell.count/total)} %` : ''}</span>)}</div> : <p>Sin pares válidos</p>}</div>
     }) : <><div className="pair-columns">{data.rows.map(row => <div className="pair-group" key={row.code}><div className="pair-bars">{data.columns.map((column,i) => {
       const count = data.cells.find(c => c.row_code === row.code && c.column_code === column.code)?.count || 0
       return <div className="pair-bar" key={column.code}><span style={{height:`${100*count/max}%`,background:chartColor(column.code,i)}} title={`${row.label} · ${column.label}: ${count}`} /><strong>{count}</strong></div>

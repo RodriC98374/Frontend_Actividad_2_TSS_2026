@@ -1,5 +1,5 @@
 import { useId } from 'react'
-import { number } from '@/utils/format.js'
+import { number, plural } from '@/utils/format.js'
 import { shortTitle } from '@/utils/dashboard.js'
 import { chartColor } from '@/utils/charts.js'
 import { Table } from './ui.jsx'
@@ -18,10 +18,10 @@ export function DistributionChart({data, type='bars', title}) {
         const fraction = o.count / data.denominator
         const start = items.slice(0,i).reduce((sum,item) => sum + item.count,0) / data.denominator
         return <circle key={o.code} cx="110" cy="110" r="78" fill="none" stroke={chartColor(o.code,i)} strokeWidth="36" pathLength="100" strokeDasharray={`${fraction*100} ${100-fraction*100}`} strokeDashoffset={-start*100} transform="rotate(-90 110 110)"><title>{`${o.label}: ${o.count} (${number(o.percentage)} %)`}</title></circle>
-      })}<text x="110" y="108" textAnchor="middle" className="pie-total">{number(data.denominator)}</text><text x="110" y="131" textAnchor="middle">respuestas</text></svg>
+      })}<text x="110" y="108" textAnchor="middle" className="pie-total">{number(data.denominator)}</text><text x="110" y="131" textAnchor="middle">{plural(data.denominator, 'respuesta', 'respuestas')}</text></svg>
       <ul className="chart-legend">{items.map((o,i) => <li key={o.code}><span className="chart-dot" style={{background:chartColor(o.code,i)}} /><span>{o.label}<strong>{number(o.count)} · {number(o.percentage)} %</strong></span></li>)}</ul></div>
   }
-  if (type === 'columns') return <div className="column-chart"><span className="chart-axis-label">Porcentaje de respuestas válidas · eje Y</span><div className="column-plot">{items.map((o,i) => <div className="column-item" key={o.code}><div className="column-space"><span className="column-fill" style={{height:`${Math.max(0,o.percentage || 0)}%`,background:chartColor(o.code,i)}} /><strong>{number(o.percentage)} %</strong></div><span>{o.label}</span><small>{number(o.count)} personas</small></div>)}</div><span className="chart-axis-label">Opciones de respuesta · eje X · escala 0–100 %</span></div>
+  if (type === 'columns') return <div className="column-chart"><span className="chart-axis-label">Porcentaje de respuestas válidas · eje Y</span><div className="column-plot">{items.map((o,i) => <div className="column-item" key={o.code}><div className="column-space"><span className="column-fill" style={{height:`${Math.max(0,o.percentage || 0)}%`,background:chartColor(o.code,i)}} /><strong>{number(o.percentage)} %</strong></div><span>{o.label}</span><small>{number(o.count)} {plural(o.count, 'persona', 'personas')}</small></div>)}</div><span className="chart-axis-label">Opciones de respuesta · eje X · escala 0–100 %</span></div>
   return <div className="horizontal-chart">{items.map((o,i) => <div key={o.code}><div className="chart-row-label"><span>{o.label}</span><strong>{number(o.count)} · {number(o.percentage)} %</strong></div><div className="chart-track"><span style={{width:`${o.percentage || 0}%`,background:chartColor(o.code,i)}} /></div></div>)}</div>
 }
 
@@ -29,7 +29,7 @@ export function ThemeChart({entries, compact=false, title="Valoraciones del tema
   const items = entries[0].result.items
   return <section className="panel padded theme-chart"><h2>{title}</h2><small className="muted">{entries.length} preguntas · base válida por pregunta</small>
     <ul className="chart-legend inline">{items.map((o,i) => <li key={o.code}><span className="chart-dot" style={{background:chartColor(o.code,i)}} />{o.label}</li>)}</ul>
-    {(compact ? entries.slice(0,5) : entries).map(entry => <div className="theme-chart-row" key={entry.field.id}><div><strong>{shortTitle(entry.field)}</strong><small>{number(entry.result.denominator)} respuestas válidas</small></div>
+    {(compact ? entries.slice(0,5) : entries).map(entry => <div className="theme-chart-row" key={entry.field.id}><div><strong>{shortTitle(entry.field)}</strong><small>{number(entry.result.denominator)} {plural(entry.result.denominator, 'respuesta válida', 'respuestas válidas')}</small></div>
       {entry.result.denominator ? <><div className="stacked-track" aria-hidden="true">{entry.result.items.map((o,i) => <span key={o.code} style={{flexBasis:`${100*o.count/entry.result.denominator}%`,background:chartColor(o.code,i)}} title={`${o.label}: ${number(o.percentage)} %`}>{o.percentage >= 12 ? `${number(o.percentage)} %` : ''}</span>)}</div><details><summary>Ver detalle</summary><p>{entry.field.label}</p><DataTable items={entry.result.items} /></details></> : <p>Sin respuestas válidas</p>}
     </div>)}
     {compact && entries.length > 5 && <details className="guided-details"><summary>Ver las {entries.length - 5} preguntas restantes</summary><ThemeChart entries={entries.slice(5)} title="Más valoraciones" /></details>}
