@@ -36,10 +36,24 @@ export function ThemeChart({entries, compact=false, title="Valoraciones del tema
   </section>
 }
 
+export function ChiSquareSummary({test}) {
+  if (test === undefined) return null
+  if (test === null) return <p className="notice">No se puede calcular chi cuadrado: cada pregunta necesita al menos dos opciones con respuestas.</p>
+  const p = test.p_value < 0.001 ? 'menor que 0,001' : test.p_value.toLocaleString('es-BO', { maximumFractionDigits: 3 })
+  return <div className="notice chi-square">
+    <strong>{!test.reliable ? 'Datos insuficientes para concluir' : test.p_value < 0.05 ? 'Hay indicios de asociación' : 'No hay evidencia de asociación'}</strong>
+    <p>χ² = {number(Math.round(test.statistic * 100) / 100)} · grados de libertad: {test.degrees_of_freedom} · p = {p} · V de Cramér = {number(Math.round(test.cramers_v * 100) / 100)}</p>
+    <p className="muted">{test.reliable
+      ? 'Umbral usado: p menor que 0,05. Una asociación no demuestra que una respuesta cause la otra.'
+      : 'Hay celdas con muy pocos casos esperados; el valor p no es fiable.'}</p>
+  </div>
+}
+
 export function RelationChart({data, rowLabel, columnLabel}) {
   if (!data.denominator) return <p className="notice">No hay participantes con respuestas válidas en ambas preguntas para esta selección.</p>
   const max = Math.max(1,...data.cells.map(c => c.count))
   return <><p>{number(data.denominator)} participantes con ambas respuestas válidas. Las celdas muestran personas, no una relación causal.</p>
+    <ChiSquareSummary test={data.chi_square} />
     <p className="chart-axis-label">Filas: {rowLabel} · Columnas: {columnLabel}</p>
     <Table headers={[rowLabel,...data.columns.map(c => c.label)]}>{data.rows.map(row => <tr key={row.code}><th scope="row">{row.label}</th>{data.columns.map(column => {
       const cell = data.cells.find(c => c.row_code === row.code && c.column_code === column.code)
