@@ -15,7 +15,7 @@ export default function ImportWizard() {
   return <Resource resource={resource}>{item && <>
     <div className="breadcrumb"><Link to="/importaciones">Mis archivos</Link><span>/</span><Link to={`/estudios/${item.dataset_id}`}>Abrir estudio</Link></div>
     <PageTitle title={item.original_name} description="Revisa lo reconocido y confirma para ver tus resultados." />
-    <ol className="workflow-steps" aria-label="Recorrido"><li>1. Archivo cargado</li><li aria-current={item.status !== 'committed' ? 'step' : undefined}>2. Revisar interpretación</li><li aria-current={item.status === 'committed' ? 'step' : undefined}>3. Confirmar y ver resultados</li></ol>
+    <ol className="workflow-steps" aria-label="Recorrido"><li>1. Archivo cargado</li><li aria-current={item.status !== 'committed' && !item.latest_validation_run_id ? 'step' : undefined}>2. Asignar columnas</li><li aria-current={item.status !== 'committed' && item.latest_validation_run_id ? 'step' : undefined}>3. Asignar respuestas</li><li aria-current={item.status === 'committed' ? 'step' : undefined}>4. Incorporar y ver resultados</li></ol>
     {item.status !== 'committed' && item.duplicate_import_ids?.length > 0 && <div className="notice">Este archivo coincide con otra carga. Puedes abrirla para revisar su estado antes de volver a incorporar: {item.duplicate_import_ids.map((id,n) => <Link key={id} className="button small" to={`/importaciones/${id}`}>Abrir carga {n+1}</Link>)}</div>}
     {item.status === 'committed' ? <Empty title="Tu archivo ya está incorporado" action={<Link className="button primary" to={`/estudios/${item.dataset_id}/estadisticas?encuesta=${item.sheets.find(s => s.selected)?.survey_type || 'titulados'}`}>Ver todos los resultados</Link>}>No necesitas volver a configurarlo.</Empty>
       : item.status === 'failed' ? <Empty title="No se pudo leer el archivo">{item.last_error?.message || 'Comprueba el formato y vuelve a cargarlo.'}</Empty>
@@ -41,7 +41,7 @@ function Wizard({ item, reload }) {
       {sheets.length > 1 && <Select label="Hoja con las respuestas" value={sheetId} onChange={e => setSheetId(e.target.value)} options={[{value:'',label:'Elige la hoja que deseas analizar'},...sheets.map(s => ({value:s.id,label:`${s.name} · ${s.row_count} filas`} ))]} />}
     </div><p>Solo se analizará la hoja seleccionada. El original completo se conserva.</p></section>}
     {!configured && !user.can_import_files ? <Empty title="Necesitas permiso de importación para revisar el original" />
-      : configured ? <><section className="panel padded"><h2>Interpretación guardada</h2><p>{selectedSheets.map(s => s.name).join(', ')} · {selectedSheets.reduce((n,s) => n + (s.mapping || []).filter(m => m.role === 'field').length, 0)} columnas identificadas.</p><p>Se conserva la interpretación que ya confirmaste para este archivo.</p>{user.can_import_files && <details className="guided-details"><summary>Configuración avanzada: corregir interpretación</summary><p>Volverás a revisar el significado de las columnas de una hoja. Se requerirá una nueva validación antes de incorporar.</p><button className="button" onClick={() => {setSheetId(selectedSheets[0].id);setSurvey(selectedSheets[0].survey_type);setEditing(true)}}>Revisar interpretación de una hoja</button></details>}</section><Confirmation item={item} reload={reload} /></>
+      : configured ? <><section className="panel padded"><h2>Interpretación guardada</h2><p>{selectedSheets.map(s => s.name).join(', ')} · {selectedSheets.reduce((n,s) => n + (s.mapping || []).filter(m => m.role === 'field').length, 0)} columnas identificadas.</p><p>Se conserva la interpretación que ya confirmaste para este archivo.</p>{user.can_import_files && <details className="guided-details"><summary>Configuración avanzada: corregir interpretación</summary><p>Volverás a revisar el significado de las columnas de una hoja. Se requerirá una nueva validación antes de incorporar.</p><button className="button" onClick={() => {setSheetId(selectedSheets[0].id);setSurvey(selectedSheets[0].survey_type);setEditing(true)}}>Revisar interpretación de una hoja</button></details>}</section><ValueAssignment item={item} reload={reload} /><Confirmation item={item} reload={reload} /></>
       : sheet ? <Recognition key={`${sheet.id}-${survey}`} item={item} sheet={sheet} survey={survey} onSurveyChange={setSurvey} reload={reload} />
       : <Empty title={sheets.length ? 'Elige la hoja de respuestas para continuar' : 'No encontramos una hoja con encabezados y respuestas'} />}
     {item.latest_validation_run_id && <details className="panel padded guided-details"><summary>Revisar observaciones y decidir sobre filas</summary><ImportReview item={item} editable reload={reload} onSaved={reload} /></details>}
@@ -132,6 +132,40 @@ function Mapping({ item, sheet, survey, onSurveyChange, header, reload }) {
     </ActionForm>
     </details>
   </section></Resource></Resource>
+}
+
+// Paso 3: respuestas del archivo que no coinciden con ninguna opción del catálogo.
+function ValueAssignment({ item, reload }) {
+  const resource = useResource(`/imports/${item.id}/value-mappings`)
+  const data = resource.data?.data
+  const key = m => `${m.survey_type}|${m.field_id}|${m.value}`
+  const [choices, setChoices] = useState({})
+  if (!item.latest_validation_run_id) return null
+  const pending = data?.pending || []
+  const assigned = data?.assigned || []
+  const choice = m => choices[key(m)] ?? m.suggested_option_code ?? ''
+  const suggested = pending.filter(m => m.suggested_option_code).length
+  const save = async list => {
+    const saved = await api.put(`/imports/${item.id}/value-mappings`, {expected_configuration_revision:item.configuration_revision, mappings:list.map(({survey_type,field_id,value,option_code}) => ({survey_type,field_id,value,option_code}))})
+    try { await api.post(`/imports/${item.id}/validate`, {expected_configuration_revision:saved.data.configuration_revision}) }
+    finally { reload() }
+  }
+  return <Resource resource={resource}>{data && (pending.length > 0 || assigned.length > 0) && <section className="panel padded">
+    <h2>Asignar respuestas no reconocidas</h2>
+    {pending.length > 0 ? <>
+      <p>Estas respuestas del archivo no coinciden con ninguna opción de la encuesta. Si no las asignas, no cuentan en los gráficos.{suggested > 0 && ` ${suggested} ya tienen la opción que elegiste en archivos anteriores: revísalas y confirma.`}</p>
+      <ActionForm submit="Guardar asignaciones y volver a revisar" submitDisabled={!pending.some(m => choice(m))} onSubmit={() => save([...assigned.map(m => ({...m, option_code:choices[key(m)] ?? m.option_code})).filter(m => m.option_code), ...pending.filter(m => choice(m)).map(m => ({...m, option_code:choice(m)}))])}>
+        <Table headers={['Pregunta', 'En el archivo dice', 'Veces', 'Corresponde a']}>{pending.map(m => <tr key={key(m)}>
+          <td>{m.field_label}</td><td><strong>«{m.value}»</strong></td><td>{number(m.occurrences)}</td>
+          <td><Select label={`Opción para «${m.value}»`} value={choice(m)} onChange={e => setChoices({...choices,[key(m)]:e.target.value})} options={[{value:'',label:'Dejar fuera de los gráficos'},...m.options.map(o => ({value:o.code,label:o.label}))]} />{m.suggested_option_code && <small className="muted">Sugerida por un archivo anterior</small>}</td>
+        </tr>)}</Table>
+      </ActionForm>
+    </> : <p>Todas las respuestas tienen una opción asignada.</p>}
+    {assigned.length > 0 && <details className="guided-details"><summary>{assigned.length} {assigned.length === 1 ? 'asignación aplicada' : 'asignaciones aplicadas'} en este archivo</summary>
+      <Table headers={['Pregunta', 'En el archivo dice', 'Se cuenta como', '']}>{assigned.map(m => <tr key={key(m)}><td>{m.field_label}</td><td>«{m.value}»</td><td>{m.options.find(o => o.code === m.option_code)?.label}</td>
+        <td><button type="button" className="button small" onClick={() => save(assigned.filter(a => key(a) !== key(m)))}>Quitar</button></td></tr>)}</Table>
+    </details>}
+  </section>}</Resource>
 }
 
 export function Confirmation({ item, reload }) {
