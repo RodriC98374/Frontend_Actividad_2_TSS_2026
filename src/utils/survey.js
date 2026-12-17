@@ -26,6 +26,25 @@ export function buildMapping(columns, mapping, firstColumn, lastColumn) {
         : { column_index: c.column_index, role: 'ignore' }
     })
 }
+// Valores posibles de las preguntas numéricas; deben coincidir con Normalizer::RANGES del backend.
+export const numberRanges = { T12: [0, 50] }
+const workers = ['organizacion', 'emprendimiento_tiempo_completo']
+export function isCaptureFieldRequired(id, answers, requiredFields = []) {
+  if (requiredFields.includes(id)) return true
+  if (id === 'X04')
+    return ['empleado', 'independiente', 'emprendimiento'].includes(answers.X03)
+  // Quien trabaja en una organización debe indicar cuánto tardó en conseguir su primer trabajo.
+  if (id === 'T21') return answers.T14 === 'organizacion'
+  return false
+}
+export function rangeError(field, value) {
+  const range = numberRanges[field.id]
+  if (!range || value === null || value === undefined || value === '') return null
+  const [min, max] = range
+  return value < min || value > max
+    ? `«${field.label}» admite valores de ${min} a ${max}.`
+    : null
+}
 export function isCaptureFieldVisible(id, answers) {
   const conditions = {
     T04: 'T03',
@@ -47,6 +66,7 @@ export function isCaptureFieldVisible(id, answers) {
     answers.T14 !== 'emprendimiento_tiempo_completo'
   )
     return false
+  if (id === 'T20' && !workers.includes(answers.T14)) return false
   if (
     id === 'X04' &&
     !['empleado', 'independiente', 'emprendimiento'].includes(answers.X03)

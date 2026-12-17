@@ -28,6 +28,19 @@ const states = {
   blocking: 'Bloqueante',
 }
 export const label = (value) => states[value] || value || '—'
+// Nombres de los avisos de revisión de importaciones (códigos del backend).
+const issueNames = {
+  invalid_value: 'Valor no interpretable',
+  out_of_range: 'Valor imposible',
+  skip_violation: 'Respuesta fuera de salto',
+  required_missing: 'Falta respuesta obligatoria',
+  unknown_unit: 'Unidad no confirmada',
+  selection_count: 'Cantidad de selecciones',
+  pdf_text_clipped: 'Texto recortado en el PDF',
+  formula_without_cached_value: 'Fórmula sin resultado',
+  no_useful_rows: 'Sin respuestas incorporables',
+}
+export const issueLabel = (code) => issueNames[code] || code || '—'
 export const number = (value) =>
   value == null
     ? '—'

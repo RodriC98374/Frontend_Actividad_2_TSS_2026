@@ -10,7 +10,7 @@ import {
   PageTitle,
 } from '@/components/ui.jsx'
 import { ValueInput } from '@/components/SurveyControls.jsx'
-import { captureAnswers, captureSteps, isCaptureFieldVisible, clearInvitationFragment } from '@/utils/survey.js'
+import { captureAnswers, captureSteps, isCaptureFieldRequired, isCaptureFieldVisible, rangeError, clearInvitationFragment } from '@/utils/survey.js'
 
 export default function Capture() {
   const [token] = useState(() =>
@@ -54,11 +54,8 @@ export default function Capture() {
   const groups = steps.map((s) => s.title)
   const fields = steps[step].fields.filter((f) => isCaptureFieldVisible(f.id, values))
   async function submit() {
-    const required = fields.filter(
-      (f) =>
-        schema.required_fields.includes(f.id) ||
-        (f.id === 'X04' &&
-          ['empleado', 'independiente', 'emprendimiento'].includes(values.X03)),
+    const required = fields.filter((f) =>
+      isCaptureFieldRequired(f.id, values, schema.required_fields),
     )
     for (const field of required)
       if (
@@ -67,6 +64,10 @@ export default function Capture() {
         (Array.isArray(values[field.id]) && !values[field.id].length)
       )
         throw new Error(`Responde «${field.label}».`)
+    for (const field of fields) {
+      const message = rangeError(field, values[field.id])
+      if (message) throw new Error(message)
+    }
     if (step === 0 && values.X02 && values.X01 && values.X02 < values.X01)
       throw new Error('El año de titulación no puede preceder al de egreso.')
     if (step < 2) {
@@ -151,9 +152,11 @@ export default function Capture() {
                     field={f}
                     value={values[f.id]}
                     onChange={(v) => setValue(f.id, v)}
-                    required={
-                      schema.required_fields.includes(f.id) || f.id === 'X04'
-                    }
+                    required={isCaptureFieldRequired(
+                      f.id,
+                      values,
+                      schema.required_fields,
+                    )}
                   />
                 </div>
               ))}

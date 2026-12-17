@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { Field, Select } from './ui.jsx'
 import { label } from '@/utils/format.js'
-import { answerStates } from '@/utils/survey.js'
+import { answerStates, numberRanges } from '@/utils/survey.js'
 
 export function ValueInput({ field, value, onChange, required = false }) {
   const id = useId()
@@ -79,7 +79,8 @@ export function ValueInput({ field, value, onChange, required = false }) {
         id={id}
         type={type}
         value={value ?? ''}
-        min={type === 'number' ? 0 : undefined}
+        min={type === 'number' ? (numberRanges[field.id]?.[0] ?? 0) : undefined}
+        max={type === 'number' ? numberRanges[field.id]?.[1] : undefined}
         step={type === 'number' ? 'any' : undefined}
         maxLength={type === 'text' ? 5000 : undefined}
         required={required}
@@ -94,6 +95,11 @@ export function ValueInput({ field, value, onChange, required = false }) {
         }
       />
       {field.unit && <small>Unidad: {field.unit}</small>}
+      {numberRanges[field.id] && (
+        <small>
+          De {numberRanges[field.id][0]} a {numberRanges[field.id][1]}.
+        </small>
+      )}
     </div>
   )
 }

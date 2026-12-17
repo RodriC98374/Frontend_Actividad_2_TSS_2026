@@ -23,7 +23,7 @@ import {
   Pagination,
   Icon,
 } from '@/components/ui.jsx'
-import { number, date, surveyLabels } from '@/utils/format.js'
+import { number, date, surveyLabels, issueLabel } from '@/utils/format.js'
 import { buildMapping, displayValue } from '@/utils/survey.js'
 export { default as ImportDetail } from './ImportWizard.jsx'
 
@@ -1014,7 +1014,7 @@ export function ImportReview({ item, editable, onSaved }) {
                 >
                   {summary.data?.data.map((group, index) => (
                     <tr key={index}>
-                      <td>{group.code}</td>
+                      <td>{issueLabel(group.code)}</td>
                       <td>{group.field_id || '—'}</td>
                       <td>
                         <Status value={group.severity} />
@@ -1068,7 +1068,7 @@ export function ImportReview({ item, editable, onSaved }) {
                           <Status value={i.severity} />
                         </td>
                         <td>
-                          <strong>{i.code}</strong>
+                          <strong>{issueLabel(i.code)}</strong>
                           <small className="cell-sub">{i.message}</small>
                         </td>
                       </tr>

@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { suggestMapping, similarField, topicFor, populationFilter } from '../src/utils/workflow.js'
-import { clearInvitationFragment, captureSteps, captureAnswers } from '../src/utils/survey.js'
+import { clearInvitationFragment, captureSteps, captureAnswers, isCaptureFieldRequired, rangeError } from '../src/utils/survey.js'
 
 test('retirar el token de invitación conserva la entrada del enrutador y la consulta pública', () => {
   const routerState = {idx:2,key:'capture-route',usr:{from:'/estudios'}}
@@ -57,4 +57,20 @@ test('sugiere la pregunta más parecida a un encabezado distinto', () => {
   const fields = [{ id: 'T14', label: '¿Cuál de las siguientes afirmaciones describe su situación laboral actual?' }, { id: 'T01', label: 'Edad' }]
   assert.equal(similarField('Situación laboral actual', fields)?.id, 'T14')
   assert.equal(similarField('Marca temporal', fields), null)
+})
+
+test('T12 admite de 0 a 50 años y T21 es obligatoria para quien trabaja en una organización', () => {
+  const t12 = { id: 'T12', label: 'Años de vida profesional' }
+  assert.equal(rangeError(t12, 50), null)
+  assert.equal(rangeError(t12, null), null)
+  assert.match(rangeError(t12, 80), /de 0 a 50/)
+  assert.equal(isCaptureFieldRequired('T21', { T14: 'organizacion' }), true)
+  assert.equal(isCaptureFieldRequired('T21', { T14: 'sin_trabajo' }), false)
+  assert.equal(isCaptureFieldRequired('X01', {}, ['X01']), true)
+})
+
+test('T20 se oculta y se envía vacía si la persona no trabaja', () => {
+  const fields = [{ id: 'T14' }, { id: 'T20' }]
+  assert.equal(captureAnswers(fields, { T14: 'sin_trabajo', T20: true }).T20, null)
+  assert.equal(captureAnswers(fields, { T14: 'organizacion', T20: true }).T20, true)
 })
