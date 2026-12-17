@@ -31,6 +31,7 @@ export default function Layout() {
       </a>
       <header className="app-header">
         <NavLink to="/estudios" className="app-header-brand">
+          <img src="/brand/acredi.png" alt="" width="30" height="30" />
           <strong>ACREDI</strong>
           <span>Ingeniería de Sistemas · UMSS</span>
         </NavLink>

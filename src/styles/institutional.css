@@ -190,3 +190,12 @@ tbody th { text-transform: none; letter-spacing: 0; font-size: var(--text-small)
 .login-b-logos { gap: 8px; padding-bottom: 12px; }
 .login-b-logos img { height: 104px; margin: -12px 0; }
 .report-logos img { height: 88px; }
+/* Orden del inicio de sesión: identidad del sistema, formulario, ayuda e instituciones al pie. */
+.login-b-brand { display: flex; align-items: center; gap: 14px; }
+.login-b-brand img { width: 56px; height: 56px; }
+.login-b-brand strong { font-size: 22px; }
+.login-b-help { padding-top: 0; border-top: 0; }
+.login-b-logos { gap: 4px; padding: 16px 0 0; border-top: 1px solid var(--rule); border-bottom: 0; }
+.login-b-logos img { height: 88px; margin: -10px 0; }
+.app-header-brand { align-items: center; }
+.app-header-brand img { width: 30px; height: 30px; padding: 3px; background: #fff; border-radius: 4px; box-sizing: border-box; object-fit: contain; }
