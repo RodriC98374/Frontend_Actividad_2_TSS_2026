@@ -53,7 +53,6 @@ export function isCaptureFieldVisible(id, answers) {
     T07: 'T03',
     T09: 'T08',
     T10: 'T08',
-    T11: 'T08',
     T32: 'T31',
     T33: 'T31',
     T34: 'T31',
