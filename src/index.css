@@ -1774,3 +1774,10 @@ th { background: var(--active); color: var(--ink-deep); }
 .single-stack { display: grid; gap: 12px; }
 .results-grid .result-card.wide { grid-column: 1 / -1; }
 .result-card .chart-note { padding: 0 24px; }
+
+.consent ul {
+  list-style: disc;
+  margin: 0.75rem 0 1rem;
+  padding-left: 1.2rem;
+  line-height: 1.6;
+}

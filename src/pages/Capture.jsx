@@ -20,6 +20,8 @@ export default function Capture() {
   const [error, setError] = useState(null)
   const [values, setValues] = useState({})
   const [step, setStep] = useState(0)
+  // Consentimiento informado: se acepta antes de ver la primera pregunta.
+  const [accepted, setAccepted] = useState(false)
   const [sent, setSent] = useState(null)
   // La misma clave en los reintentos evita guardar dos veces la misma respuesta.
   const [submissionKey] = useState(() => crypto.randomUUID())
@@ -114,6 +116,38 @@ export default function Capture() {
           Gracias por participar en el seguimiento académico. Tu respuesta quedó
           registrada.
         </Empty>
+      ) : !accepted ? (
+        <>
+          <PageTitle
+            title="Antes de empezar"
+            description="Lee cómo se usarán tus respuestas."
+          />
+          <section className="panel padded consent">
+            <ActionForm submit="Aceptar y comenzar" onSubmit={() => setAccepted(true)}>
+              <p>
+                Esta encuesta forma parte del estudio de seguimiento de la
+                Carrera de Ingeniería de Sistemas de la Universidad Mayor de San
+                Simón, que sirve como evidencia para su acreditación.
+              </p>
+              <ul>
+                <li>Tu participación es voluntaria y puedes dejarla en cualquier momento.</li>
+                <li>
+                  Tus respuestas se usan solo con fines académicos y se informan
+                  de forma agregada: ningún resultado identifica a una persona.
+                </li>
+                <li>
+                  Los datos de contacto son opcionales. Si los das, se guardan
+                  aparte y solo los ve personal autorizado.
+                </li>
+                <li>Solo son obligatorias las preguntas marcadas con *.</li>
+              </ul>
+              <label className="checkbox-row">
+                <input type="checkbox" required />
+                Leí esta información y acepto participar.
+              </label>
+            </ActionForm>
+          </section>
+        </>
       ) : (
         <>
           <PageTitle
@@ -163,14 +197,12 @@ export default function Capture() {
               {step === 2 && (
                 <>
                   <p>
-                    El consentimiento de contacto es opcional. Los datos de
-                    contacto se guardan por separado y requieren acceso
-                    autorizado.
+                    Los datos de contacto son opcionales y se guardan por
+                    separado, con acceso solo para personal autorizado.
                   </p>
                   <label className="checkbox-row">
                     <input type="checkbox" required />
-                    He revisado mis respuestas y consiento su envío para este
-                    estudio académico.
+                    He revisado mis respuestas y quiero enviarlas.
                   </label>
                 </>
               )}
