@@ -22,6 +22,10 @@ function Evidence({ entry }) {
 export default function CommitteeReport({ dataset, rows, totals, notes, date }) {
   return (
     <article className="print-only report">
+      <div className="report-logos">
+        <img src="/brand/umss.webp" alt="Universidad Mayor de San Simón" height="64" />
+        <img src="/brand/ingenieria-sistemas.png" alt="Carrera de Ingeniería de Sistemas" height="64" />
+      </div>
       <h1>Informe de evidencia para el comité de acreditación</h1>
       <p>Universidad Mayor de San Simón · Ingeniería de Sistemas</p>
       <p>

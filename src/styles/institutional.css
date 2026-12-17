@@ -180,3 +180,13 @@ tbody th { text-transform: none; letter-spacing: 0; font-size: var(--text-small)
 .results-mode .button[aria-pressed='true'], .suggested-pairs .button[aria-pressed='true'] { background: var(--accent); color: #fff; }
 .app-header .button.menu-toggle { color: #fff; }
 @media (max-width: 767px) { .results-filters > * { flex: 1 1 100%; } }
+/* Logos oficiales: tienen fondo blanco, por eso solo van sobre superficies blancas. */
+.login-b-logos { display: flex; align-items: center; gap: 20px; padding-bottom: 20px; border-bottom: 1px solid var(--rule); }
+.login-b-logos img { height: 72px; width: auto; object-fit: contain; }
+.login-b-brand { display: block; }
+.report-logos { display: flex; align-items: center; gap: 24px; margin-bottom: 16px; }
+.report-logos img { height: 64px; width: auto; }
+/* Las imágenes traen margen blanco propio: más alto para que el dibujo se lea. */
+.login-b-logos { gap: 8px; padding-bottom: 12px; }
+.login-b-logos img { height: 104px; margin: -12px 0; }
+.report-logos img { height: 88px; }

@@ -22,12 +22,13 @@ export default function Login() {
       </section>
       <section className="login-b-main">
         <div className="login-b-box">
+          <div className="login-b-logos">
+            <img src="/brand/umss.webp" alt="Universidad Mayor de San Simón" height="104" />
+            <img src="/brand/ingenieria-sistemas.png" alt="Carrera de Ingeniería de Sistemas" height="104" />
+          </div>
           <div className="login-b-brand">
-            <img src="/brand/acredi.png" alt="" width="52" height="52" />
-            <div>
-              <strong>ACREDI</strong>
-              <span>Seguimiento a titulados y empleadores</span>
-            </div>
+            <strong>ACREDI</strong>
+            <span>Seguimiento a titulados y empleadores</span>
           </div>
           <h1>Iniciar sesión</h1>
           {expired && (
