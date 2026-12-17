@@ -6,7 +6,7 @@ export const indicators = [
   { code: 'I3.3', title: 'Situación ocupacional actual', groups: [['T14', 'X03']] },
   { code: 'I3.4', title: 'Tiempo hasta el primer empleo del área', groups: [['T21']] },
   { code: 'I3.5', title: 'Movilidad y rotación laboral', groups: [['T22']] },
-  { code: 'I3.6', title: 'Caracterización de emprendimientos', groups: [['T15'], ['T16'], ['T18']] },
+  { code: 'I3.6', title: 'Caracterización de emprendimientos', groups: [['T15'], ['T16'], ['T17'], ['T18'], ['T19']] },
   { code: 'I3.7', title: 'Formación complementaria cursada', groups: [['T04'], ['T05']] },
   { code: 'I3.8', title: 'Intención y preferencia de posgrado', groups: [['T08'], ['T10']] },
   { code: 'I3.9', title: 'Áreas tecnológicas de demanda', groups: [['T09', 'X06']] },
@@ -19,7 +19,7 @@ export const indicators = [
   { code: 'I3.16', title: 'Articulación con autoevaluación y plan estratégico', groups: [], manual: 'No se mide con las encuestas: lo redacta el equipo con su respaldo.' },
 ]
 
-const questionNames = {"T01": "edad", "T02": "género", "T04": "nivel de posgrado cursado", "T05": "dónde lo cursó", "T06": "cómo lo financió", "T08": "interés en posgrado", "T09": "área de posgrado de interés", "T10": "institución preferida", "T12": "años de vida profesional", "T14": "situación laboral", "T15": "origen del emprendimiento", "T16": "qué produce el emprendimiento", "T18": "satisfacción con el negocio", "T21": "tiempo hasta el primer empleo", "T22": "cantidad de empleos", "T23": "satisfacción con la formación", "T24": "concordancia con el trabajo", "T27": "asignaturas útiles", "T29": "asignaturas poco útiles", "X03": "situación laboral", "X06": "área de interés", "X07": "financiamiento previsto", "E05": "contratación en los últimos 5 años", "E06": "intención de contratar", "E07": "nivel de formación que piden", "E09": "cargos que ocupan", "P09": "valores y actitudes"}
+const questionNames = {"T01": "edad", "T02": "género", "T04": "nivel de posgrado cursado", "T05": "dónde lo cursó", "T06": "cómo lo financió", "T08": "interés en posgrado", "T09": "área de posgrado de interés", "T10": "institución preferida", "T12": "años de vida profesional", "T14": "situación laboral", "T15": "origen del emprendimiento", "T16": "qué produce el emprendimiento", "T17": "financiamiento externo del negocio", "T18": "satisfacción con el negocio", "T19": "importancia de la formación para emprender", "T21": "tiempo hasta el primer empleo", "T22": "cantidad de empleos", "T23": "satisfacción con la formación", "T24": "concordancia con el trabajo", "T27": "asignaturas útiles", "T29": "asignaturas poco útiles", "X03": "situación laboral", "X06": "área de interés", "X07": "financiamiento previsto", "E05": "contratación en los últimos 5 años", "E06": "intención de contratar", "E07": "nivel de formación que piden", "E09": "cargos que ocupan", "P09": "valores y actitudes"}
 export const missingText = (missing) => [...new Set(missing.map((ids) => questionNames[ids[0]] || ids[0]))].join(', ')
 
 export const indicatorStates = {
