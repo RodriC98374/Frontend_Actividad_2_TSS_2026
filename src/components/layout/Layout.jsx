@@ -2,7 +2,7 @@ import { useConfirmDiscard } from '@/context/unsaved.js'
 import { useState } from 'react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/context/auth.js'
-import { Brand, Icon, ErrorNotice } from '@/components/ui.jsx'
+import { Icon, ErrorNotice } from '@/components/ui.jsx'
 
 export default function Layout() {
   const confirmDiscard = useConfirmDiscard()
@@ -23,15 +23,19 @@ export default function Layout() {
       setLeaving(false)
     }
   }
+  const role = user.can_view_contacts ? 'Administración con contactos' : 'Administración'
   return (
-    <div className="app-shell">
+    <div className="app-shell institutional">
       <a className="skip-link" href="#contenido">
         Saltar al contenido
       </a>
-      <header className="mobile-header">
-        <Brand />
+      <header className="app-header">
+        <NavLink to="/estudios" className="app-header-brand">
+          <strong>ACREDI</strong>
+          <span>Ingeniería de Sistemas · UMSS</span>
+        </NavLink>
         <button
-          className="button"
+          className="button menu-toggle"
           aria-expanded={menu}
           aria-controls="navigation"
           onClick={() => setMenu(!menu)}
@@ -39,51 +43,21 @@ export default function Layout() {
           <Icon name="menu" />
           Menú
         </button>
-      </header>
-      <aside id="navigation" className={`sidebar ${menu ? 'is-open' : ''}`}>
-        <Brand />
-        <div className="workspace">
-          Universidad Mayor de San Simón
-          <small>Encuestas de titulados y empleadores</small>
-        </div>
-        <nav aria-label="Navegación principal" onClick={() => setMenu(false)}>
-          <p className="nav-label">Área de trabajo</p>
-          <NavLink to="/estudios">
-            <Icon name="studies" />
-            Estudios
-          </NavLink>
-          <NavLink to="/importaciones">
-            <Icon name="upload" />
-            Importaciones
-          </NavLink>
-          <p className="nav-label">Sistema</p>
-          <NavLink to="/ayuda">
-            <Icon name="help" />
-            Guía
-          </NavLink>
-        </nav>
-        <div className="sidebar-bottom">
-          <div className="user-line">
-            <span className="avatar">{user.name?.[0] || 'A'}</span>
-            <div>
-              <strong>{user.name}</strong>
-              <small>
-                {user.can_view_contacts
-                  ? 'Administración con contactos'
-                  : 'Administración'}
-              </small>
-            </div>
-          </div>
-          <button className="button quiet" onClick={leave} disabled={leaving}>
-            <Icon name="logout" />
+        <div className="app-header-user">
+          <span>{user.name} · {role}</span>
+          <button onClick={leave} disabled={leaving}>
             {leaving ? 'Cerrando…' : 'Cerrar sesión'}
           </button>
         </div>
-      </aside>
-      <div className="app-body">
-        <div className="topbar">
-          <span>Universidad Mayor de San Simón · Ingeniería de Sistemas</span>
-        </div>
+      </header>
+      <div className="app-frame">
+        <nav id="navigation" className={`side-nav ${menu ? 'is-open' : ''}`} aria-label="Navegación principal" onClick={() => setMenu(false)}>
+          <p>Trabajo</p>
+          <NavLink to="/estudios">Estudios</NavLink>
+          <NavLink to="/importaciones">Archivos importados</NavLink>
+          <p>Ayuda</p>
+          <NavLink to="/ayuda">Guía del flujo</NavLink>
+        </nav>
         <main id="contenido" className="sheet">
           <ErrorNotice error={error} />
           <Outlet />

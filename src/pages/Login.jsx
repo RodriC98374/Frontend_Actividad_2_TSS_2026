@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useAuth } from '@/context/auth.js'
-import { ActionForm, Brand, Field, Loading } from '@/components/ui.jsx'
+import { ActionForm, Field, Loading } from '@/components/ui.jsx'
 
 export default function Login() {
   const [showPassword, setShowPassword] = useState(false)
@@ -12,22 +12,24 @@ export default function Login() {
   if (loading) return <Loading />
   if (user) return <Navigate to={target} replace />
   return (
-    <main className="login-shell">
-      <section className="login-story">
-        <Brand />
-        <div>
-          <h1>Seguimiento a titulados y empleadores</h1>
-          <p>Ingeniería de Sistemas. Encuestas, resultados y evidencia para la acreditación.</p>
+    <main className="login-b">
+      {/* La foto del campus se coloca como fondo de este bloque cuando la carrera la entregue. */}
+      <section className="login-b-photo" aria-label="Carrera de Ingeniería de Sistemas">
+        <div className="login-b-caption">
+          <span>Universidad Mayor de San Simón · Facultad de Ciencias y Tecnología</span>
+          <strong>Carrera de Ingeniería de Sistemas</strong>
         </div>
-        <small>
-          Universidad Mayor de San Simón
-          <br />
-          Taller de Simulación de Sistemas
-        </small>
       </section>
-      <section className="login-panel">
-        <div className="login-form">
-          <h2>Iniciar sesión</h2>
+      <section className="login-b-main">
+        <div className="login-b-box">
+          <div className="login-b-brand">
+            <img src="/brand/acredi.png" alt="" width="52" height="52" />
+            <div>
+              <strong>ACREDI</strong>
+              <span>Seguimiento a titulados y empleadores</span>
+            </div>
+          </div>
+          <h1>Iniciar sesión</h1>
           {expired && (
             <div className="notice" role="status">
               Tu sesión venció. Inicia sesión nuevamente.
@@ -35,7 +37,7 @@ export default function Login() {
           )}
           <ActionForm
             protectChanges={false}
-            submit="Iniciar sesión"
+            submit="Ingresar"
             onSubmit={async (form) => {
               await login(form.get('email').trim(), form.get('password'))
               navigate(target, { replace: true })
@@ -55,13 +57,10 @@ export default function Login() {
                 <button type="button" aria-controls={id} aria-pressed={showPassword} onClick={() => setShowPassword(!showPassword)}>{showPassword ? 'Ocultar' : 'Mostrar'}</button>
               </div>}
             </Field>
-            <p className="field-note">
-              Si necesitas una cuenta o recuperar el acceso, comunícate con
-              quien administra el sistema.
-            </p>
           </ActionForm>
-          <p className="session-note">
-            Tu sesión se conserva al recargar. Cierra sesión al terminar si usas un equipo compartido.
+          <p className="login-b-help">
+            Si necesitas una cuenta o recuperar el acceso, comunícate con quien administra el sistema.
+            Cierra sesión al terminar si usas un equipo compartido.
           </p>
         </div>
       </section>

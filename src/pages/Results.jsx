@@ -38,7 +38,7 @@ export default function Results() {
   return <>
     <PageTitle title="Resultados" actions={<button className="button primary" disabled={!data?.results.length} onClick={() => downloadCsv(resultsCsv([{ survey, results: data.results }]), `resultados-${survey}.csv`)}>Descargar todas las preguntas</button>} />
     <section className="panel padded">
-      <div className="form-grid">
+      <div className="results-filters">
         <Select label="Encuesta" value={survey} onChange={e => { setSurvey(e.target.value); setTopic('all'); setFilters([]); setPopulation(''); setValue('') }} options={[{value:'titulados',label:'Titulados'},{value:'empleadores',label:'Empleadores'}]} />
         <Select label="Origen de las respuestas" value={origin} onChange={e => setOrigin(e.target.value)} options={[{value:'',label:'Archivos y formulario'},{value:'import',label:'Solo archivos importados'},{value:'direct',label:'Solo formulario directo'}]} />
 
@@ -59,7 +59,7 @@ export default function Results() {
     </section>
     <Resource resource={summary}>
       {data && <>
-        <div className="stat-strip" aria-live="polite"><div><span>Participantes seleccionados</span><strong>{number(data.filtered_responses)}</strong><small>de {number(data.total_responses)} incorporados{origin && ` · ${origin === 'import' ? 'solo archivos' : 'solo formulario'}`}</small></div>{metrics.map(m => <div key={m.id}><span>{m.title}</span><strong>{number(m.percentage)} %</strong><small>{number(m.count)} de {number(m.base)} respuestas válidas</small></div>)}</div>
+        <p className="results-base" aria-live="polite"><strong>{number(data.filtered_responses)} {plural(data.filtered_responses, 'participante', 'participantes')}</strong> en la selección, de {number(data.total_responses)} incorporados{origin && ` (${origin === 'import' ? 'solo archivos' : 'solo formulario'})`}. Cada gráfico indica su base.{metrics.map(m => <span key={m.id}> {m.title}: <strong>{number(m.percentage)} %</strong> ({number(m.count)} de {number(m.base)}).</span>)}</p>
         {data.total_responses > 0 && <div className="results-mode" role="group" aria-label="Tipo de análisis">
           <button type="button" className="button" aria-pressed={!comparing} onClick={() => setComparing(false)}>Una pregunta a la vez</button>
           <button type="button" className="button" aria-pressed={comparing} onClick={() => setComparing(true)}>Cruzar dos preguntas</button>
