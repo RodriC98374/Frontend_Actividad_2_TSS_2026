@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { number, plural } from '@/utils/format.js'
 import { shortTitle } from '@/utils/dashboard.js'
-import { agreementSides, chartColor, chartInk, chartItems } from '@/utils/charts.js'
+import { agreementSides, chartColor, chartInk, chartItems, optionLabel, roundPct } from '@/utils/charts.js'
 import { Table } from './ui.jsx'
 
 export function DataTable({items}) {
@@ -39,7 +39,7 @@ export function AgreementBar({items, base, label, legend = true}) {
   return <div className="agreement">
     <div className="agreement-totals"><span>Desacuerdo <strong>{number(Math.round(neg.percentage))} %</strong> · {number(neg.count)}</span><span>Acuerdo <strong>{number(Math.round(pos.percentage))} %</strong> · {number(pos.count)}</span></div>
     <div className="agreement-bar" role="img" aria-label={`${label}: desacuerdo ${number(neg.count)} personas, acuerdo ${number(pos.count)} personas, de ${number(base)}`}>
-      <div className="agreement-half left">{[...sides.neg].reverse().map(segment)}</div>
+      <div className="agreement-half left">{sides.neg.map(segment)}</div>
       <div className="agreement-half right">{sides.pos.map(segment)}</div>
     </div>
     {sides.neutral.some(o => o.count) && <p className="muted agreement-neutral">{sides.neutral.filter(o => o.count).map(o => `${o.label}: ${number(o.count)} (${number(Math.round(pct(o.count, base)))} %)`).join(' · ')}</p>}
@@ -49,22 +49,25 @@ export function AgreementBar({items, base, label, legend = true}) {
 }
 
 function DistributionShape({data, items, type, id, title}) {
+  // El color sigue a la opción (su lugar en el cuestionario), no a su posición después de ordenar.
+  const color = o => chartColor(o.code, data.items.indexOf(o))
+  const ink = o => chartInk(o.code, data.items.indexOf(o))
   if (type === 'diverging' && agreementSides(data.items)) return <AgreementBar items={data.items} base={data.denominator} label={title} />
   if (type === 'stacked' && !data.multiple_selection) {
-    return <div className="single-stack"><div className="stacked-track" role="img" aria-label={`${title}: ${items.map(o => `${o.label} ${number(o.percentage)} %`).join(', ')}`}>{items.map((o,i) => <span key={o.code} style={{flexBasis:`${100*o.count/data.denominator}%`,background:chartColor(o.code,i),color:chartInk(o.code,i)}} title={`${o.label}: ${o.count} (${number(o.percentage)} %)`}>{o.percentage >= 7 ? number(o.count) : ''}</span>)}</div>
-      <ul className="chart-legend">{items.map((o,i) => <li key={o.code}><span className="chart-dot" style={{background:chartColor(o.code,i)}} /><span>{o.label}<strong>{number(o.count)} · {number(o.percentage)} %</strong></span></li>)}</ul></div>
+    return <div className="single-stack"><div className="stacked-track" role="img" aria-label={`${title}: ${items.map(o => `${optionLabel(o)} ${roundPct(o.percentage)}`).join(', ')}`}>{items.map(o => <span key={o.code} style={{flexBasis:`${100*o.count/data.denominator}%`,background:color(o),color:ink(o)}} title={`${o.label}: ${o.count} (${number(o.percentage)} %)`}>{o.percentage >= 7 ? number(o.count) : ''}</span>)}</div>
+      <ul className="chart-legend">{items.map(o => <li key={o.code}><span className="chart-dot" style={{background:color(o)}} /><span>{optionLabel(o)}<strong>{number(o.count)} · {roundPct(o.percentage)}</strong></span></li>)}</ul></div>
   }
   if (type === 'pie' && !data.multiple_selection) {
     return <div className="pie-layout"><svg viewBox="0 0 220 220" role="img" aria-labelledby={id}><title id={id}>{`${title}: distribución sobre ${data.denominator} respuestas válidas`}</title>
       {items.map((o,i) => {
         const fraction = o.count / data.denominator
         const start = items.slice(0,i).reduce((sum,item) => sum + item.count,0) / data.denominator
-        return <circle key={o.code} cx="110" cy="110" r="78" fill="none" stroke={chartColor(o.code,i)} strokeWidth="36" pathLength="100" strokeDasharray={`${fraction*100} ${100-fraction*100}`} strokeDashoffset={-start*100} transform="rotate(-90 110 110)"><title>{`${o.label}: ${o.count} (${number(o.percentage)} %)`}</title></circle>
+        return <circle key={o.code} cx="110" cy="110" r="78" fill="none" stroke={color(o)} strokeWidth="36" pathLength="100" strokeDasharray={`${fraction*100} ${100-fraction*100}`} strokeDashoffset={-start*100} transform="rotate(-90 110 110)"><title>{`${o.label}: ${o.count} (${number(o.percentage)} %)`}</title></circle>
       })}<text x="110" y="108" textAnchor="middle" className="pie-total">{number(data.denominator)}</text><text x="110" y="131" textAnchor="middle">{plural(data.denominator, 'respuesta', 'respuestas')}</text></svg>
-      <ul className="chart-legend">{items.map((o,i) => <li key={o.code}><span className="chart-dot" style={{background:chartColor(o.code,i)}} /><span>{o.label}<strong>{number(o.count)} · {number(o.percentage)} %</strong></span></li>)}</ul></div>
+      <ul className="chart-legend">{items.map(o => <li key={o.code}><span className="chart-dot" style={{background:color(o)}} /><span>{optionLabel(o)}<strong>{number(o.count)} · {roundPct(o.percentage)}</strong></span></li>)}</ul></div>
   }
-  if (type === 'columns') return <div className="column-chart"><span className="chart-axis-label">Porcentaje de respuestas válidas · eje Y</span><div className="column-plot">{items.map(o => <div className="column-item" key={o.code}><div className="column-space"><span className="column-fill" style={{height:`${Math.max(0,o.percentage || 0)}%`,background:'var(--chart-1)'}} /><strong>{number(o.percentage)} %</strong></div><span>{o.label}</span><small>{number(o.count)} {plural(o.count, 'persona', 'personas')}</small></div>)}</div><span className="chart-axis-label">Opciones de respuesta · eje X · escala 0–100 %</span></div>
-  return <div className="horizontal-chart">{items.map(o => <div key={o.code}><div className="chart-row-label"><span>{o.label}</span><strong>{number(o.count)} · {number(o.percentage)} %</strong></div><div className="chart-track"><span style={{width:`${o.percentage || 0}%`,background:'var(--chart-1)'}} /></div></div>)}</div>
+  if (type === 'columns') return <div className="column-chart"><div className="column-plot">{items.map(o => <div className="column-item" key={o.code}><div className="column-space"><span className="column-fill" style={{height:`${Math.max(0,o.percentage || 0)}%`,background:'var(--chart-1)'}} /><strong>{roundPct(o.percentage)}</strong></div><span>{optionLabel(o)}</span><small>{number(o.count)} {plural(o.count, 'persona', 'personas')}</small></div>)}</div></div>
+  return <div className="horizontal-chart">{items.map(o => <div key={o.code}><div className="chart-row-label"><span>{optionLabel(o)}</span><strong>{number(o.count)} · {roundPct(o.percentage)}</strong></div><div className="chart-track"><span style={{width:`${o.percentage || 0}%`,background:'var(--chart-1)'}} /></div></div>)}</div>
 }
 
 export function ThemeChart({entries, compact=false, title="Valoraciones del tema"}) {

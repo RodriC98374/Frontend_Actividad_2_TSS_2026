@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { useOutletContext } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { useOutletContext, useSearchParams } from 'react-router-dom'
 import CommitteeReport from '@/components/CommitteeReport.jsx'
 import Triangulation from '@/components/Triangulation.jsx'
 import useResource from '@/hooks/useResource.js'
@@ -58,7 +58,12 @@ export default function Indicators() {
     titulados: graduates.data?.data.total_responses,
     empleadores: employers.data?.data.total_responses,
   }
-  const [open, setOpen] = useState(null)
+  // Desde el Panel se llega con ?i=I3.x y ese indicador se abre directamente.
+  const [params] = useSearchParams()
+  const [open, setOpen] = useState(() => params.get('i'))
+  useEffect(() => {
+    if (ready && params.get('i')) document.getElementById(`indicador-${params.get('i')}`)?.scrollIntoView({ block: 'start' })
+  }, [ready, params])
   const withSurvey = (resource, survey) => (resource.data?.data.results || []).map((e) => ({ ...e, survey }))
   const rows = evaluateIndicators([...withSurvey(graduates, 'titulados'), ...withSurvey(employers, 'empleadores')])
     .map((row) => ({ ...row, target: saved[row.code]?.target ?? null, compliance: compliance(row, saved[row.code]?.target) }))
@@ -77,9 +82,8 @@ export default function Indicators() {
         }
       />
       <p className="muted">
-        Cada fila es un indicador de la lista de acreditación ARCUSUR: «I3.1» es el indicador 1 del criterio 3
-        (mercado laboral). La relación con las preguntas es provisional. «Con datos» no significa que el indicador se cumpla:
-        eso lo dice la meta, que fija el equipo en los indicadores con una medida.
+        «I3.1» es el indicador 1 del criterio 3 (mercado laboral). «Con datos» no significa que se cumpla: eso lo dice la meta del equipo.
+        Relación con las preguntas provisional.
       </p>
       {pending.length > 0 && (
         <div className="notice">
@@ -90,7 +94,6 @@ export default function Indicators() {
       <Resource resource={graduates}>
         <Resource resource={employers}>
           <Resource resource={reviews}>
-          <Triangulation entries={[...withSurvey(graduates, 'titulados'), ...withSurvey(employers, 'empleadores')]} />
           <p className="indicator-totals">
             {Object.entries(indicatorStates).map(([state, title]) => `${title}: ${rows.filter((r) => r.state === state).length}`).join(' · ')}
           </p>
@@ -100,7 +103,7 @@ export default function Indicators() {
                 <tr><th>Código</th><th>Indicador</th><th>Evidencia</th><th>Medida</th><th>Meta</th><th>Detalle</th></tr>
               </thead>
               {rows.map((row) => (
-                <tbody key={row.code}>
+                <tbody key={row.code} id={`indicador-${row.code}`}>
                   <tr>
                     <td className="indicator-code">{row.code}</td>
                     <td>{row.title}</td>
@@ -129,7 +132,11 @@ export default function Indicators() {
                             </label>
                           </div>
                         )}
-                        {row.entries.map((e) => (
+                        {row.entries.filter((e) => !row.support?.includes(e.field.id)).map((e) => (
+                          <ResultCard key={e.field.id} entry={e} datasetId={dataset.id} survey={e.survey} filters={[]} />
+                        ))}
+                        {row.entries.some((e) => row.support?.includes(e.field.id)) && <h4 className="indicator-support">Evidencia complementaria</h4>}
+                        {row.entries.filter((e) => row.support?.includes(e.field.id)).map((e) => (
                           <ResultCard key={e.field.id} entry={e} datasetId={dataset.id} survey={e.survey} filters={[]} />
                         ))}
                         <label className="indicator-note">

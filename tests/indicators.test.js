@@ -11,12 +11,29 @@ test('cada indicador refleja cuánta evidencia tienen sus preguntas', () => {
   const rows = Object.fromEntries(evaluateIndicators([entry('X03'), entry('T08'), entry('P09'), entry('T22', 0)]).map((r) => [r.code, r]))
   // I3.3 ahora también pide sector, rubro, departamento, cargo y remuneración (catálogo v2).
   assert.equal(rows['I3.3'].state, 'parcial')
-  assert.deepEqual(rows['I3.3'].missing, [['T38'], ['T36'], ['T39'], ['T42'], ['T47']])
+  assert.deepEqual(rows['I3.3'].missing, [['T38'], ['T36', 'X04'], ['T39'], ['T42'], ['T47']])
   assert.equal(rows['I3.8'].state, 'parcial')
-  assert.deepEqual(rows['I3.8'].missing, [['T10']])
+  assert.deepEqual(rows['I3.8'].missing, [['T10'], ['T11']])
   assert.equal(rows['I3.15'].state, 'parcial')
   assert.equal(rows['I3.5'].state, 'sin_datos')
   assert.equal(rows['I3.14'].state, 'manual')
+})
+
+test('las preguntas solo del formulario web no dejan un indicador siempre parcial', () => {
+  const rows = Object.fromEntries(evaluateIndicators([entry('T06')]).map((r) => [r.code, r]))
+  assert.equal(rows['I3.10'].state, 'con_datos')
+})
+
+test('la evidencia complementaria se muestra pero no cambia el estado', () => {
+  const rows = Object.fromEntries(evaluateIndicators([entry('E05'), entry('E06'), entry('E03')]).map((r) => [r.code, r]))
+  assert.equal(rows['I3.11'].state, 'con_datos')
+  assert.deepEqual(rows['I3.11'].entries.map((e) => e.field.id), ['E05', 'E06', 'E03'])
+})
+
+test('la medida de formación complementaria cuenta quienes respondieron sí', () => {
+  const t03 = { field: { id: 'T03' }, result: { denominator: 184, items: [{ code: 'si', count: 119 }, { code: 'no', count: 65 }] } }
+  const row = evaluateIndicators([t03]).find((r) => r.code === 'I3.7')
+  assert.deepEqual([row.value.count, row.value.base, Math.round(row.value.percentage)], [119, 184, 65])
 })
 
 test('el informe incluye evidencia, faltantes y la recomendación escrita', async () => {

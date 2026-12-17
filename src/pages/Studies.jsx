@@ -162,6 +162,7 @@ export function StudyLayout() {
           </div>
           <nav className="tabs" aria-label="Secciones del estudio">
             {[
+              ['/panel', 'Panel'],
               ['/indicadores', 'Indicadores'],
               ['/estadisticas', 'Resultados'],
               ['', 'Resumen'],

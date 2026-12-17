@@ -1,25 +1,28 @@
 // Relación provisional entre los indicadores ARCUSUR I3.x y las preguntas de la web.
 // Cada grupo es una parte del indicador; dentro del grupo las preguntas son alternativas.
+// «groups» son las partes obligatorias; «support» es evidencia complementaria que se muestra en el detalle
+// pero no cambia el estado. Las preguntas que solo existen en el formulario de la web (X..) nunca son
+// obligatorias: con datos importados de Excel no aparecen.
 export const indicators = [
-  { code: 'I3.1', title: 'Perfil demográfico de titulados', groups: [['T01'], ['T02']] },
+  { code: 'I3.1', title: 'Perfil demográfico de titulados', groups: [['T01'], ['T02']], support: ['X01'] },
   { code: 'I3.2', title: 'Antigüedad y trayectoria profesional', groups: [['T12']], manual: 'El tiempo sin empleo no se grafica: falta confirmar si se mide en meses o años.' },
-  { code: 'I3.3', title: 'Situación ocupacional actual', groups: [['T14', 'X03'], ['T38'], ['T36'], ['T39'], ['T42'], ['T47']] },
-  { code: 'I3.4', title: 'Tiempo hasta el primer empleo del área', groups: [['T21'], ['T48']] },
+  { code: 'I3.3', title: 'Situación ocupacional actual', groups: [['T14', 'X03'], ['T38'], ['T36', 'X04'], ['T39'], ['T42'], ['T47']], support: ['T40'] },
+  { code: 'I3.4', title: 'Tiempo hasta el primer empleo del área', groups: [['T21'], ['T20']], support: ['T48', 'T49'] },
   { code: 'I3.5', title: 'Movilidad y rotación laboral', groups: [['T22'], ['T45'], ['T46']] },
   { code: 'I3.6', title: 'Caracterización de emprendimientos', groups: [['T15'], ['T16'], ['T17'], ['T18'], ['T19']] },
-  { code: 'I3.7', title: 'Formación complementaria cursada', groups: [['T04'], ['T05']] },
-  { code: 'I3.8', title: 'Intención y preferencia de posgrado', groups: [['T08'], ['T10']] },
-  { code: 'I3.9', title: 'Áreas tecnológicas de demanda', groups: [['T09', 'X06']] },
-  { code: 'I3.10', title: 'Financiamiento usado y previsto', groups: [['T06'], ['X07']] },
-  { code: 'I3.11', title: 'Demanda laboral de empleadores', groups: [['E05'], ['E06']] },
+  { code: 'I3.7', title: 'Formación complementaria cursada', groups: [['T03'], ['T04'], ['T05']] },
+  { code: 'I3.8', title: 'Intención y preferencia de posgrado', groups: [['T08'], ['T10'], ['T11']], support: ['X05'] },
+  { code: 'I3.9', title: 'Áreas tecnológicas de demanda', groups: [['T09', 'X06']], support: ['E04'], manual: 'Las nuevas áreas que piden los empleadores se responden por escrito: hay que leerlas y clasificarlas.' },
+  { code: 'I3.10', title: 'Financiamiento usado y previsto', groups: [['T06']], support: ['X07'] },
+  { code: 'I3.11', title: 'Demanda laboral de empleadores', groups: [['E05'], ['E06']], support: ['E03', 'E08', 'V07'] },
   { code: 'I3.12', title: 'Cargos y niveles requeridos', groups: [['E09'], ['E07']] },
-  { code: 'I3.13', title: 'Pertinencia curricular y asignaturas', groups: [['T23'], ['T24'], ['T44'], ['T27'], ['T29']] },
+  { code: 'I3.13', title: 'Pertinencia curricular y asignaturas', groups: [['T23'], ['T24'], ['T44'], ['T27'], ['T29']], support: ['T25', 'T26', 'P06', 'P05', 'P02', 'P04', 'P01'] },
   { code: 'I3.14', title: 'Competencias técnicas y tendencias', groups: [], manual: 'Las tecnologías y herramientas se responden por escrito: hay que leerlas y clasificarlas.' },
-  { code: 'I3.15', title: 'Competencias transversales, ética y valores', groups: [['P09']], manual: 'Las competencias se responden por escrito: hay que leerlas y clasificarlas.' },
-  { code: 'I3.16', title: 'Articulación con autoevaluación y plan estratégico', groups: [], manual: 'No se mide con las encuestas: lo redacta el equipo con su respaldo.' },
+  { code: 'I3.15', title: 'Competencias transversales, ética y valores', groups: [['P09']], support: ['P08'], manual: 'Las competencias se responden por escrito: hay que leerlas y clasificarlas.' },
+  { code: 'I3.16', title: 'Articulación con autoevaluación y plan estratégico', groups: [['P10'], ['V08']], support: ['P03', 'P07', 'V05', 'V06', 'V01', 'V02', 'V03', 'V04'], manual: 'Las encuestas solo muestran si la carrera consulta a los empleadores; el plan estratégico y su respaldo los redacta el equipo.' },
 ]
 
-const questionNames = {"T36": "rubro de la organización", "T38": "sector público o privado", "T39": "departamento donde trabaja", "T42": "cargo actual", "T44": "pertinencia del puesto", "T45": "antigüedad en el trabajo", "T46": "medio por el que obtuvo el trabajo", "T47": "remuneración mensual", "T48": "razón de no trabajar en el área", "T01": "edad", "T02": "género", "T04": "nivel de posgrado cursado", "T05": "dónde lo cursó", "T06": "cómo lo financió", "T08": "interés en posgrado", "T09": "área de posgrado de interés", "T10": "institución preferida", "T12": "años de vida profesional", "T14": "situación laboral", "T15": "origen del emprendimiento", "T16": "qué produce el emprendimiento", "T17": "financiamiento externo del negocio", "T18": "satisfacción con el negocio", "T19": "importancia de la formación para emprender", "T21": "tiempo hasta el primer empleo", "T22": "cantidad de empleos", "T23": "satisfacción con la formación", "T24": "concordancia con el trabajo", "T27": "asignaturas útiles", "T29": "asignaturas poco útiles", "X03": "situación laboral", "X06": "área de interés", "X07": "financiamiento previsto", "E05": "contratación en los últimos 5 años", "E06": "intención de contratar", "E07": "nivel de formación que piden", "E09": "cargos que ocupan", "P09": "valores y actitudes"}
+const questionNames = {"T03": "si cursó formación complementaria", "T11": "opinión sobre el posgrado de la FCyT", "T20": "si es su primer empleo", "P10": "participación en la evaluación de la carrera", "V08": "consulta periódica a empleadores", "T36": "rubro de la organización", "T38": "sector público o privado", "T39": "departamento donde trabaja", "T42": "cargo actual", "T44": "pertinencia del puesto", "T45": "antigüedad en el trabajo", "T46": "medio por el que obtuvo el trabajo", "T47": "remuneración mensual", "T48": "razón de no trabajar en el área", "T01": "edad", "T02": "género", "T04": "nivel de posgrado cursado", "T05": "dónde lo cursó", "T06": "cómo lo financió", "T08": "interés en posgrado", "T09": "área de posgrado de interés", "T10": "institución preferida", "T12": "años de vida profesional", "T14": "situación laboral", "T15": "origen del emprendimiento", "T16": "qué produce el emprendimiento", "T17": "financiamiento externo del negocio", "T18": "satisfacción con el negocio", "T19": "importancia de la formación para emprender", "T21": "tiempo hasta el primer empleo", "T22": "cantidad de empleos", "T23": "satisfacción con la formación", "T24": "concordancia con el trabajo", "T27": "asignaturas útiles", "T29": "asignaturas poco útiles", "X03": "situación laboral", "X06": "área de interés", "X07": "financiamiento previsto", "E05": "contratación en los últimos 5 años", "E06": "intención de contratar", "E07": "nivel de formación que piden", "E09": "cargos que ocupan", "P09": "valores y actitudes"}
 export const missingText = (missing) => [...new Set(missing.map((ids) => questionNames[ids[0]] || ids[0]))].join(', ')
 
 // Medida de los indicadores que tienen una cifra clara; el equipo fija la meta y se compara con ella.
@@ -28,7 +31,11 @@ export const indicatorMeasures = {
   'I3.3': { id: 'T14', codes: ['organizacion', 'emprendimiento_tiempo_completo'], label: 'Titulados que trabajan' },
   'I3.4': { id: 'T21', codes: ['ya_trabajaba_antes_de_titularse', 'menos_de_1_mes', 'entre_1_4_meses'], label: 'Primer empleo del área en menos de 4 meses' },
   'I3.11': { id: 'E06', codes: ['si_existe_una_alta_probabilidad_de_contratacion', 'si_dependiendo_del_crecimiento_o_nuevos_proyectos_de_la_organizacion'], label: 'Organizaciones que piensan contratar' },
+  'I3.7': { id: 'T03', codes: ['si'], label: 'Titulados con formación complementaria' },
+  'I3.8': { id: 'T08', codes: ['si'], label: 'Interesados en un posgrado' },
   'I3.13': { id: 'T44', codes: ['de_acuerdo', 'totalmente_de_acuerdo'], label: 'Trabajo pertinente a la formación' },
+  'I3.15': { id: 'P09', codes: ['totalmente_de_acuerdo', 'parcialmente_de_acuerdo'], label: 'Empleadores que ven valores y ética' },
+  'I3.16': { id: 'V08', codes: ['totalmente_de_acuerdo', 'parcialmente_de_acuerdo'], label: 'Empleadores consultados por la carrera' },
 }
 
 export const complianceStates = { cumple: 'Cumple la meta', no_cumple: 'No cumple la meta', sin_meta: 'Sin meta', sin_medida: 'Sin datos para medir' }
@@ -52,7 +59,7 @@ export function evaluateIndicators(entries) {
   const byId = new Map(entries.filter((e) => e.result.denominator > 0).map((e) => [e.field.id, e]))
   return indicators.map((indicator) => {
     const covered = indicator.groups.filter((ids) => ids.some((id) => byId.has(id)))
-    const found = indicator.groups.flat().filter((id) => byId.has(id)).map((id) => byId.get(id))
+    const found = [...indicator.groups.flat(), ...(indicator.support || [])].filter((id) => byId.has(id)).map((id) => byId.get(id))
     const state = !indicator.groups.length
       ? 'manual'
       : !covered.length

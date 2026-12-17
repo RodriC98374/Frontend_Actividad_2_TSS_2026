@@ -92,16 +92,21 @@ function Completeness({ survey, results }) {
   </details>
 }
 
+// Tarjeta de una pregunta: título, cuántas personas respondieron y el gráfico.
+// Cambiar el tipo de gráfico, la tabla, el texto completo y la descarga van juntos en «Opciones».
 export function ResultCard({ entry, datasetId, survey, filters }) {
   const { field, kind, result: data } = entry
   const [chart, setChart] = useState(kind === 'distribution' ? defaultChart(entry) : 'bars')
+  const type = kind === 'distribution' && chartOptions(entry).includes(chart) ? chart : defaultChart(entry)
   return <section className={`panel result-card${field.type === 'range' ? ' wide' : ''}`}>
-    <div className="panel-heading"><div><small className="eyebrow">{topics[topicFor(field.id)]}</small><h2>{shortTitle(field)}</h2><p>{number(data.denominator)} {plural(data.denominator, 'respuesta válida', 'respuestas válidas')} de {number(data.total_responses)} seleccionadas</p></div></div>
-    {data.denominator === 0 ? <p className="panel-note">No hay respuestas válidas para esta pregunta en la selección actual.</p> : kind === 'distribution'
-      ? <><details className="chart-controls"><summary>Cambiar gráfico</summary><Select label="Ver como" value={chartOptions(entry).includes(chart) ? chart : defaultChart(entry)} onChange={e => setChart(e.target.value)} options={chartOptions(entry).map(value => ({value,label:chartLabels[value]}))} /></details><DistributionChart data={data} type={chartOptions(entry).includes(chart) ? chart : defaultChart(entry)} title={field.label} fieldType={field.type} /><details className="guided-details chart-data"><summary>Ver tabla de datos</summary><DataTable items={data.items} /></details></>
+    <div className="panel-heading"><div><h2>{shortTitle(field)}</h2><p>{number(data.denominator)} de {number(data.total_responses)} {plural(data.total_responses, 'persona', 'personas')}</p></div></div>
+    {data.denominator === 0 ? <p className="panel-note">Sin respuestas válidas en la selección actual.</p> : kind === 'distribution'
+      ? <DistributionChart data={data} type={type} title={field.label} fieldType={field.type} />
       : <dl className="metrics-grid">{[['mean','Promedio'],['min','Mínimo'],['max','Máximo']].map(([k,t]) => <div key={k}><dt>{t}</dt><dd>{number(data[k])}</dd></div>)}</dl>}
-    {data.multiple_selection && <p className="panel-note">Se pueden elegir varias opciones: los porcentajes pueden sumar más de 100 %.</p>}
-    <details className="guided-details"><summary>Ver detalle y descargar</summary><p>{field.label}</p>
+    <details className="guided-details card-options"><summary>Opciones</summary>
+      {kind === 'distribution' && data.denominator > 0 && <Select label="Ver como" value={type} onChange={e => setChart(e.target.value)} options={chartOptions(entry).map(value => ({value,label:chartLabels[value]}))} />}
+      <p>{field.label}</p>
+      {kind === 'distribution' && data.denominator > 0 && <DataTable items={data.items} />}
       <ul>{Object.entries(data.states).filter(([,n]) => n > 0).map(([s,n]) => <li key={s}>{label(s)}: {number(n)}</li>)}</ul>
       <ActionForm submit="Descargar resultado" protectChanges={false} onSubmit={async form => {
         const format = form.get('format')

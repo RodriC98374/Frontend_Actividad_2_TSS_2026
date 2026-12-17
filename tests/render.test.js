@@ -31,8 +31,8 @@ test('renderiza tablas paginadas, estados y controles con valores reales', async
         denominator:0,total_responses:3,states:{sin_respuesta:3},items:[],data_version:1,
       } }, datasetId:'test',survey:'titulados',filters:[],
     }))
-    assert.match(emptyResult, /No hay respuestas válidas/)
-    assert.match(emptyResult, /0 respuestas válidas de 3 seleccionadas/)
+    assert.match(emptyResult, /Sin respuestas válidas/)
+    assert.match(emptyResult, /0 de 3 personas/)
     assert.doesNotMatch(emptyResult, /0 %/)
     const charts = await server.ssrLoadModule('/src/components/ResultCharts.jsx')
     const chartData = {denominator:4,items:[{code:'si',label:'Sí',count:3,percentage:75},{code:'no',label:'No',count:1,percentage:25}]}

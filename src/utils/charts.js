@@ -1,12 +1,21 @@
 // Escalas de acuerdo: azul para acuerdo y rojo para desacuerdo (fuerte en los extremos, claro al centro);
 // gris para «No sabe». Paleta validada con la guía de gráficos (cada lado: un tono, claridad en orden).
-const semantic = {si:0, no:3, totalmente_de_acuerdo:0, de_acuerdo:1, parcialmente_de_acuerdo:1, en_desacuerdo:4, totalmente_desacuerdo:3, totalmente_en_desacuerdo:3, no_sabe:5}
+// Lo positivo de cada pregunta va en azul y lo negativo en rojo, en todos los gráficos y cruces.
+const semantic = {si:0, no:3, totalmente_de_acuerdo:0, de_acuerdo:1, parcialmente_de_acuerdo:1, en_desacuerdo:4, totalmente_desacuerdo:3, totalmente_en_desacuerdo:3, no_sabe:5,
+  organizacion:0, emprendimiento_tiempo_completo:1, sin_trabajo:3,
+  si_existe_una_alta_probabilidad_de_contratacion:0, si_dependiendo_del_crecimiento_o_nuevos_proyectos_de_la_organizacion:1, no_se_tiene_prevista_la_contratacion_actualmente:3, no_requiere_profesionales_del_area_de_sistemas:3}
+// Opciones sin significado positivo o negativo (tamaño, nivel, sector…): colores neutros, nunca rojo,
+// porque en todo el sistema el rojo significa «no» o «desacuerdo». Paleta validada (daltonismo y contraste).
+const neutralCount = 5
 export function chartColor(code, index = 0) {
-  return `var(--chart-${(semantic[String(code)] ?? index % 8) + 1})`
+  const s = semantic[String(code)]
+  return s !== undefined ? `var(--chart-${s + 1})` : `var(--cat-${(index % neutralCount) + 1})`
 }
-// Texto dentro de un relleno: casi negro sobre los tonos claros (2, 5 y 6), blanco sobre los fuertes.
+// Texto dentro de un relleno: casi negro sobre los tonos claros, blanco sobre los fuertes.
 export function chartInk(code, index = 0) {
-  return [1, 4, 5].includes(semantic[String(code)] ?? index % 8) ? 'var(--text)' : '#fff'
+  const s = semantic[String(code)]
+  if (s !== undefined) return [1, 4, 5].includes(s) ? 'var(--text)' : '#fff'
+  return [1, 4].includes(index % neutralCount) ? 'var(--text)' : '#fff'
 }
 
 // Divide una escala de acuerdo en desacuerdo (del extremo al centro), acuerdo (del centro al extremo) y neutras.
@@ -23,6 +32,16 @@ export function agreementSides(items) {
   }
 }
 
+// Nombre corto de las opciones muy largas para la leyenda del gráfico; la tabla conserva el texto completo.
+const shortOptions = {
+  organizacion: 'Trabaja en una organización', sin_trabajo: 'Sin trabajo', emprendimiento_tiempo_completo: 'Emprendimiento propio',
+  si_existe_una_alta_probabilidad_de_contratacion: 'Alta probabilidad', si_dependiendo_del_crecimiento_o_nuevos_proyectos_de_la_organizacion: 'Según su crecimiento', no_se_tiene_prevista_la_contratacion_actualmente: 'No está prevista', no_requiere_profesionales_del_area_de_sistemas: 'No requiere de Sistemas',
+  ya_trabajaba_antes_de_titularse: 'Ya trabajaba al titularse',
+}
+export const optionLabel = o => shortOptions[String(o.code)] || o.label
+// Porcentaje entero en los gráficos (la tabla de datos mantiene los decimales).
+export const roundPct = value => value == null ? '—' : `${Math.round(value)} %`
+
 export const chartLabels = {diverging:'Centrado (desacuerdo / acuerdo)', bars:'Barras ordenadas', columns:'Columnas', pie:'Torta', stacked:'Barra al 100 %'}
 
 export function chartOptions(entry) {
@@ -32,11 +51,13 @@ export function chartOptions(entry) {
   return options
 }
 
-// Un gráfico por tipo de pregunta: sí/no en torta, escalas en barra al 100 %,
-// rangos (edad, años) en columnas que conservan su orden, y categorías en barras ordenadas.
+// Un gráfico por tipo de pregunta: sí/no y opción única con pocas respuestas en torta, escalas en barra
+// al 100 % (centrada si es de acuerdo), rangos (edad, años) en columnas que conservan su orden,
+// y las categorías largas o de varias respuestas en barras ordenadas.
 export function defaultChart(entry) {
   const type = entry.field.type
   if (type === 'boolean') return 'pie'
+  if (type === 'category' && !entry.result.multiple_selection && (entry.result.items || []).filter(o => o.count > 0).length <= 4) return 'pie'
   if (type === 'scale' && !entry.result.multiple_selection) return agreementSides(entry.result.items || []) ? 'diverging' : 'stacked'
   if (type === 'range') return 'columns'
   return 'bars'

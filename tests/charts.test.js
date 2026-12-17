@@ -29,7 +29,10 @@ test('el gráfico por defecto depende del tipo de pregunta', () => {
   assert.equal(defaultChart({field:{type:'boolean'},result:r}),'pie')
   assert.equal(defaultChart({field:{type:'scale'},result:r}),'stacked')
   assert.equal(defaultChart({field:{type:'range'},result:r}),'columns')
-  assert.equal(defaultChart({field:{type:'category'},result:r}),'bars')
+  assert.equal(defaultChart({field:{type:'category'},result:r}),'pie')
+  const many = {items:'abcdef'.split('').map(code => ({code,count:1}))}
+  assert.equal(defaultChart({field:{type:'category'},result:many}),'bars')
+  assert.equal(defaultChart({field:{type:'category'},result:{...r,multiple_selection:true}}),'bars')
 })
 test('categorías ordenadas de mayor a menor; escalas y rangos conservan su orden y sus ceros', () => {
   const items = [{code:'a',label:'A',count:1},{code:'b',label:'B',count:0},{code:'c',label:'C',count:5}]
