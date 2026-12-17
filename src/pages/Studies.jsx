@@ -185,6 +185,61 @@ export function StudyLayout() {
   )
 }
 
+const duplicateReasons = {
+  same_email: 'mismo correo',
+  same_phone: 'mismo teléfono',
+  identical_answers: 'respuestas idénticas',
+}
+
+// Una misma persona puede llegar por el Excel y por el formulario: se avisa y se decide, nunca se borra sola.
+function PossibleDuplicates({ datasetId, survey, onChange }) {
+  const resource = useResource(`/datasets/${datasetId}/duplicates`, { survey_type: survey })
+  const groups = resource.data?.data.groups || []
+  const exclude = async (response) => {
+    await api.patch(`/responses/${response.id}`, {
+      expected_response_revision: response.response_revision,
+      reason: 'Respuesta repetida de la misma persona',
+      included: false,
+    })
+    resource.reload()
+    onChange()
+  }
+  if (!groups.length) return null
+  return (
+    <section className="panel">
+      <div className="panel-heading">
+        <h2>Posibles respuestas repetidas · {surveyLabels[survey]}</h2>
+      </div>
+      <div className="panel-body">
+        <p>
+          Cada grupo podría ser la misma persona contada más de una vez. Revisa y excluye la
+          que sobra; la excluida se conserva en el historial y puede volver a incluirse.
+        </p>
+        {groups.map((group) => (
+          <div key={group.responses.map((r) => r.id).join()}>
+          <p><strong>Coinciden en: {group.reasons.map((r) => duplicateReasons[r]).join(', ')}</strong></p>
+          <Table headers={['Origen', 'Fecha', '']}>
+            {group.responses.map((r) => (
+              <tr key={r.id}>
+                <td>
+                  <Link to={`/respuestas/${r.id}`}>
+                    {r.source_kind === 'import' ? `Archivo «${r.source_name}», fila ${r.source_row_number}` : 'Formulario'}
+                  </Link>
+                </td>
+                <td>{date(r.created_at)}</td>
+                <td>
+                  <button type="button" className="button small" onClick={() => exclude(r)}>Excluir esta</button>
+                </td>
+              </tr>
+            ))}
+          </Table>
+          </div>
+        ))}
+      </div>
+    </section>
+  )
+}
+
 export function StudyOverview() {
   const { user } = useAuth()
   const { dataset } = useOutletContext()
@@ -260,6 +315,9 @@ export function StudyOverview() {
           </section>
         </div>
       </Resource>
+      {['titulados', 'empleadores'].map((survey) => (
+        <PossibleDuplicates key={survey} datasetId={dataset.id} survey={survey} onChange={summary.reload} />
+      ))}
       <Resource resource={imports}>
         {imports.data?.data.some((i) => i.dataset_id === dataset.id) && (
           <section className="panel">
