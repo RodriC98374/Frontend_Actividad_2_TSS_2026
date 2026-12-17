@@ -37,6 +37,7 @@ const issueNames = {
   unknown_unit: 'Unidad no confirmada',
   selection_count: 'Cantidad de selecciones',
   pdf_text_clipped: 'Texto recortado en el PDF',
+  pdf_text_recovered: 'Completado desde PDF recortado',
   formula_without_cached_value: 'Fórmula sin resultado',
   no_useful_rows: 'Sin respuestas incorporables',
 }
