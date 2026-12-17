@@ -1,17 +1,29 @@
 import { useId } from 'react'
 import { number, plural } from '@/utils/format.js'
 import { shortTitle } from '@/utils/dashboard.js'
-import { chartColor } from '@/utils/charts.js'
+import { chartColor, chartItems } from '@/utils/charts.js'
 import { Table } from './ui.jsx'
 
 export function DataTable({items}) {
   return <Table headers={['Respuesta','Personas','Porcentaje']}>{items.map(o => <tr key={o.code}><td>{o.label}</td><td>{number(o.count)}</td><td>{o.percentage == null ? '—' : `${number(o.percentage)} %`}</td></tr>)}</Table>
 }
 
-export function DistributionChart({data, type='bars', title}) {
+export function DistributionChart({data, type='bars', title, fieldType}) {
   const id = useId()
-  const items = data.items
   if (!data.denominator) return <p className="panel-note">No hay respuestas válidas en la selección actual.</p>
+  const {shown, empty} = chartItems(data.items, fieldType)
+  return <>
+    <DistributionShape data={data} items={shown} type={type} id={id} title={title} />
+    {data.multiple_selection && <p className="muted chart-note">Cada persona pudo elegir varias opciones: los porcentajes son sobre personas y no suman 100 %.</p>}
+    {empty.length > 0 && <p className="muted chart-note">Nadie eligió: {empty.map(o => o.label).join(', ')}.</p>}
+  </>
+}
+
+function DistributionShape({data, items, type, id, title}) {
+  if (type === 'stacked' && !data.multiple_selection) {
+    return <div className="single-stack"><div className="stacked-track" role="img" aria-label={`${title}: ${items.map(o => `${o.label} ${number(o.percentage)} %`).join(', ')}`}>{items.map((o,i) => <span key={o.code} style={{flexBasis:`${100*o.count/data.denominator}%`,background:chartColor(o.code,i)}} title={`${o.label}: ${o.count} (${number(o.percentage)} %)`}>{o.percentage >= 12 ? `${number(o.percentage)} %` : ''}</span>)}</div>
+      <ul className="chart-legend">{items.map((o,i) => <li key={o.code}><span className="chart-dot" style={{background:chartColor(o.code,i)}} /><span>{o.label}<strong>{number(o.count)} · {number(o.percentage)} %</strong></span></li>)}</ul></div>
+  }
   if (type === 'pie' && !data.multiple_selection) {
     return <div className="pie-layout"><svg viewBox="0 0 220 220" role="img" aria-labelledby={id}><title id={id}>{`${title}: distribución sobre ${data.denominator} respuestas válidas`}</title>
       {items.map((o,i) => {

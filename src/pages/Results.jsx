@@ -10,7 +10,7 @@ import VisualSummary from '@/components/VisualSummary.jsx'
 import { shortTitle } from '@/utils/dashboard.js'
 import CompareResults from '@/components/CompareResults.jsx'
 import { DistributionChart, DataTable, ThemeChart } from '@/components/ResultCharts.jsx'
-import { chartOptions, defaultChart, scaleGroups, headlineMetrics } from '@/utils/charts.js'
+import { chartLabels, chartOptions, defaultChart, scaleGroups, headlineMetrics } from '@/utils/charts.js'
 
 export default function Results() {
   const { dataset } = useOutletContext()
@@ -69,7 +69,7 @@ export default function Results() {
         {comparing && data.total_responses > 0 ? null : !data.total_responses ? <Empty title="Todavía no hay respuestas incorporadas de esta encuesta" action={<Link className="button primary" to={`/estudios/${dataset.id}/importar`}>Subir un archivo</Link>}>Si ya subiste un Excel, abre su resumen y confirma la incorporación. También puedes elegir el otro tipo de encuesta.</Empty>
           : !visible.length ? <Empty title="No hay preguntas analizables para este tema">Los textos libres, contactos y números con unidad sin confirmar no generan gráficos automáticamente.</Empty>
           : topic === 'all' ? <VisualSummary entries={data.results} datasetId={dataset.id} survey={survey} filters={filters} version={data.data_version} onRefresh={summary.reload} />
-          : groups.map(group => <section className="results-topic" key={group.id}><header><small className="eyebrow">{group.entries.length} preguntas</small><h2>{group.title}</h2></header>{scaleGroups(group.entries).map((entries,i) => <ThemeChart key={i} entries={entries} />)}<div className="results-grid">{group.entries.filter(e => !scaleGroups(group.entries).some(g => g.includes(e))).map(entry => <ResultCard key={`${entry.field.id}-${data.data_version}-${JSON.stringify(filters)}`} entry={entry} datasetId={dataset.id} survey={survey} filters={filters} />)}</div>{scaleGroups(group.entries).length > 0 && <details className="guided-details"><summary>Consultar preguntas individuales y descargar resultados</summary><div className="results-grid">{scaleGroups(group.entries).flat().map(entry => <ResultCard key={entry.field.id} entry={entry} datasetId={dataset.id} survey={survey} filters={filters} />)}</div></details>}</section>)}
+          : groups.map(group => <section className="results-topic" key={group.id}><header><small className="eyebrow">{group.entries.length} {plural(group.entries.length, 'pregunta', 'preguntas')}</small><h2>{group.title}</h2></header>{scaleGroups(group.entries).map((entries,i) => <ThemeChart key={i} entries={entries} />)}<div className="results-grid">{group.entries.filter(e => !scaleGroups(group.entries).some(g => g.includes(e))).map(entry => <ResultCard key={`${entry.field.id}-${data.data_version}-${JSON.stringify(filters)}`} entry={entry} datasetId={dataset.id} survey={survey} filters={filters} />)}</div>{scaleGroups(group.entries).length > 0 && <details className="guided-details"><summary>Consultar preguntas individuales y descargar resultados</summary><div className="results-grid">{scaleGroups(group.entries).flat().map(entry => <ResultCard key={entry.field.id} entry={entry} datasetId={dataset.id} survey={survey} filters={filters} />)}</div></details>}</section>)}
       </>}
     </Resource>
 
@@ -79,10 +79,10 @@ export default function Results() {
 export function ResultCard({ entry, datasetId, survey, filters }) {
   const { field, kind, result: data } = entry
   const [chart, setChart] = useState(kind === 'distribution' ? defaultChart(entry) : 'bars')
-  return <section className="panel result-card">
+  return <section className={`panel result-card${field.type === 'range' ? ' wide' : ''}`}>
     <div className="panel-heading"><div><small className="eyebrow">{topics[topicFor(field.id)]}</small><h2>{shortTitle(field)}</h2><p>{number(data.denominator)} {plural(data.denominator, 'respuesta válida', 'respuestas válidas')} de {number(data.total_responses)} seleccionadas</p></div></div>
     {data.denominator === 0 ? <p className="panel-note">No hay respuestas válidas para esta pregunta en la selección actual.</p> : kind === 'distribution'
-      ? <><details className="chart-controls"><summary>Cambiar gráfico</summary><Select label="Ver como" value={chartOptions(entry).includes(chart) ? chart : defaultChart(entry)} onChange={e => setChart(e.target.value)} options={chartOptions(entry).map(value => ({value,label:({bars:'Barras',columns:'Columnas',pie:'Torta'})[value]}))} /></details><DistributionChart data={data} type={chartOptions(entry).includes(chart) ? chart : defaultChart(entry)} title={field.label} /><details className="guided-details chart-data"><summary>Ver tabla de datos</summary><DataTable items={data.items} /></details></>
+      ? <><details className="chart-controls"><summary>Cambiar gráfico</summary><Select label="Ver como" value={chartOptions(entry).includes(chart) ? chart : defaultChart(entry)} onChange={e => setChart(e.target.value)} options={chartOptions(entry).map(value => ({value,label:chartLabels[value]}))} /></details><DistributionChart data={data} type={chartOptions(entry).includes(chart) ? chart : defaultChart(entry)} title={field.label} fieldType={field.type} /><details className="guided-details chart-data"><summary>Ver tabla de datos</summary><DataTable items={data.items} /></details></>
       : <dl className="metrics-grid">{[['mean','Promedio'],['min','Mínimo'],['max','Máximo']].map(([k,t]) => <div key={k}><dt>{t}</dt><dd>{number(data[k])}</dd></div>)}</dl>}
     {data.multiple_selection && <p className="panel-note">Se pueden elegir varias opciones: los porcentajes pueden sumar más de 100 %.</p>}
     <details className="guided-details"><summary>Ver detalle y descargar</summary><p>{field.label}</p>

@@ -1771,3 +1771,6 @@ th { background: var(--active); color: var(--ink-deep); }
 
 .results-mode, .suggested-pairs { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 16px; }
 .results-mode [aria-pressed='true'], .suggested-pairs [aria-pressed='true'] { background: var(--brand-navy); border-color: var(--brand-navy); color: var(--on-dark); }
+.single-stack { display: grid; gap: 12px; }
+.results-grid .result-card.wide { grid-column: 1 / -1; }
+.result-card .chart-note { padding: 0 24px; }
