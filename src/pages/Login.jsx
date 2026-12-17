@@ -12,45 +12,33 @@ export default function Login() {
   if (loading) return <Loading />
   if (user) return <Navigate to={target} replace />
   return (
-    <main className="login-b">
-      <section className="login-b-photo">
-        <div className="login-b-logos-tile">
-          <img src="/brand/umss.webp" alt="Universidad Mayor de San Simón" />
+    <main className="login-c">
+      <section className="login-c-intro">
+        <div className="login-c-logos">
+          <img src="/brand/umss.png" alt="Universidad Mayor de San Simón" />
           <img src="/brand/ingenieria-sistemas.png" alt="Carrera de Ingeniería de Sistemas" />
         </div>
-        <div className="login-b-intro">
-          <h2>Seguimiento a titulados y empleadores</h2>
-          <p>Las encuestas de la carrera, limpias y reunidas como evidencia para la autoevaluación ARCUSUR.</p>
+        <div className="login-c-text">
+          <h1>Seguimiento a titulados y empleadores</h1>
+          <p>Encuestas de la carrera, limpias y reunidas como evidencia para la autoevaluación ARCUSUR.</p>
+          <ul>
+            <li><strong>Dos fuentes</strong> Archivos de Excel o PDF y formulario en línea.</li>
+            <li><strong>Datos revisados</strong> Cada respuesta asignada y sin duplicados.</li>
+            <li><strong>Evidencia</strong> Resultados e indicadores para el comité.</li>
+          </ul>
         </div>
-        {/* Vista ilustrativa del sistema: muestra qué produce, sin cifras reales. */}
-        <figure className="login-b-preview" aria-hidden="true">
-          <div className="pv-card pv-back">
-            <span className="pv-title">Indicadores ARCUSUR</span>
-            {[['I3.3', 'Con datos', 'ok'], ['I3.4', 'Con datos', 'ok'], ['I3.11', 'Parcial', 'mid'], ['I3.13', 'Con datos', 'ok']].map(([code, state, tone]) => (
-              <div className="pv-row" key={code}><b>{code}</b><i /><em className={tone}>{state}</em></div>
-            ))}
-          </div>
-          <div className="pv-card pv-front">
-            <span className="pv-title">Situación laboral</span>
-            {[78, 62, 41, 24].map((w) => <div className="pv-bar" key={w}><i style={{ width: `${w}%` }} /></div>)}
-            <div className="pv-stack"><i style={{ flexBasis: '22%' }} /><i style={{ flexBasis: '38%' }} /><i style={{ flexBasis: '25%' }} /><i style={{ flexBasis: '15%' }} /></div>
-          </div>
-        </figure>
-        <div className="login-b-caption">
-          <span>Universidad Mayor de San Simón · Facultad de Ciencias y Tecnología</span>
-          <strong>Carrera de Ingeniería de Sistemas</strong>
-        </div>
+        <p className="login-c-foot">Universidad Mayor de San Simón · Facultad de Ciencias y Tecnología</p>
       </section>
-      <section className="login-b-main">
-        <div className="login-b-box">
-          <div className="login-b-brand">
-            <img src="/brand/acredi.png" alt="" width="56" height="56" />
+      <section className="login-c-side">
+        <div className="login-c-card">
+          <div className="login-c-brand">
+            <img src="/brand/acredi.png" alt="" width="48" height="48" />
             <div>
               <strong>ACREDI</strong>
-              <span>Seguimiento a titulados y empleadores</span>
+              <span>Acceso para el comité y la carrera</span>
             </div>
           </div>
-          <h1>Iniciar sesión</h1>
+          <h2>Iniciar sesión</h2>
           {expired && (
             <div className="notice" role="status">
               Tu sesión venció. Inicia sesión nuevamente.
@@ -79,7 +67,7 @@ export default function Login() {
               </div>}
             </Field>
           </ActionForm>
-          <p className="login-b-help">
+          <p className="login-c-help">
             Si necesitas una cuenta o recuperar el acceso, comunícate con quien administra el sistema.
             Cierra sesión al terminar si usas un equipo compartido.
           </p>
