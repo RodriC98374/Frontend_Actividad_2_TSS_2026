@@ -513,44 +513,61 @@ export function Invitations() {
   )
 }
 
+const guideSteps = [
+  ['Recolectar', 'Se suben archivos (Excel, CSV o PDF) o se envía el formulario a titulados y empleadores.', 'Las dos fuentes alimentan el mismo estudio. El archivo original se guarda sin cambios.'],
+  ['Asignar columnas', 'El sistema reconoce qué pregunta es cada columna. Las que no reconoce las asignas tú o las marcas «No analizar».', 'Ninguna columna queda fuera sin una decisión.'],
+  ['Asignar respuestas', 'Las respuestas escritas distinto a las opciones («Trabajo», «Sí.») se muestran con cuántas veces aparecen y eliges a qué opción corresponden.', 'Sin este paso esas respuestas no contarían. Lo asignado se sugiere en el siguiente archivo.'],
+  ['Limpiar e incorporar', 'Cada respuesta queda como válida, vacía o «no corresponde». Se avisa de personas repetidas entre archivo y formulario.', 'Los porcentajes se calculan solo sobre respuestas válidas y sin contar dos veces a nadie.'],
+  ['Analizar', 'Resultados muestra cada pregunta con su gráfico, y los cruces entre dos preguntas con chi cuadrado. Indicadores las relaciona con ARCUSUR.', 'Todo se recalcula al llegar más respuestas, sin rehacer gráficos.'],
+]
+
 export function Help() {
   return (
     <>
       <PageTitle
         title="Guía"
-        description="Cómo preparar, revisar y analizar las encuestas."
+        description="Qué hace el sistema con los datos, cómo y por qué."
       />
-      <div>
-        <section className="panel padded">
-          <h2>Del archivo a los resultados</h2>
-          <ol className="guide-list">
-            <li>
-              <strong>Crea un estudio.</strong> Define qué encuesta y periodo
-              reúne.
-            </li>
-            <li>
-              <strong>Carga el archivo.</strong> Se conserva el original. La
-              carga todavía no afecta las estadísticas.
-            </li>
-            <li>
-              <strong>Configura cada hoja.</strong> Confirma encabezado, región
-              de datos, preguntas y multiselecciones.
-            </li>
-            <li>
-              <strong>Valida y revisa.</strong> Examina las incidencias. Cada
-              cambio requiere otra validación.
-            </li>
-            <li>
-              <strong>Incorpora.</strong> Confirma la revisión vigente. Solo las
-              respuestas incluidas alimentan las estadísticas.
-            </li>
-            <li>
-              <strong>Analiza y exporta.</strong> Consulta porcentajes con su
-              denominador y versión de datos.
-            </li>
-          </ol>
-        </section>
-      </div>
+      <section className="panel padded">
+        <h2>Para qué sirve</h2>
+        <p>
+          Reúne las encuestas de titulados y empleadores de Ingeniería de Sistemas y las convierte en
+          evidencia para el comité de acreditación. A diferencia de una planilla, sigue funcionando cuando
+          llegan más respuestas: junta archivos y formulario, recuerda cómo se limpió cada dato y actualiza
+          los resultados solo.
+        </p>
+      </section>
+      <section className="panel">
+        <div className="panel-heading"><h2>El flujo de los datos, en 5 pasos</h2></div>
+        <Table headers={['Paso', 'Qué se hace', 'Por qué']}>
+          {guideSteps.map(([step, what, why], n) => (
+            <tr key={step}>
+              <td><strong>{n + 1}. {step}</strong></td>
+              <td>{what}</td>
+              <td>{why}</td>
+            </tr>
+          ))}
+        </Table>
+      </section>
+      <section className="panel padded">
+        <h2>Cómo leer los resultados</h2>
+        <ul className="guide-list">
+          <li><strong>Una pregunta a la vez</strong> para datos que se leen solos: edad, área de interés, intención de contratar.</li>
+          <li><strong>Cruzar dos preguntas</strong> cuando la decisión depende de un grupo, por ejemplo la situación laboral y la satisfacción con la formación.</li>
+          <li><strong>Base de cada gráfico:</strong> «20 respuestas válidas de 25» indica cuántas personas respondieron esa pregunta. Cada pregunta puede tener una base distinta.</li>
+          <li><strong>Chi cuadrado:</strong> p menor que 0,05 indica asociación entre las dos preguntas, no que una cause la otra. Con pocos datos, el sistema avisa que no se puede concluir.</li>
+          <li><strong>Origen:</strong> los resultados pueden verse con archivos y formulario juntos o por separado.</li>
+        </ul>
+      </section>
+      <section className="panel padded">
+        <h2>Palabras que usa el sistema</h2>
+        <ul className="guide-list">
+          <li><strong>Respuesta válida:</strong> coincide con una opción de la encuesta, directamente o por una asignación.</li>
+          <li><strong>Sin respuesta:</strong> la persona dejó la pregunta en blanco. No cuenta en el porcentaje.</li>
+          <li><strong>No corresponde:</strong> una pregunta que dependía de otra, por ejemplo el posgrado de quien no hizo posgrado. Tampoco cuenta en el porcentaje.</li>
+          <li><strong>Excluida:</strong> la respuesta no entra en las estadísticas, pero se conserva y puede volver a incluirse.</li>
+        </ul>
+      </section>
     </>
   )
 }
