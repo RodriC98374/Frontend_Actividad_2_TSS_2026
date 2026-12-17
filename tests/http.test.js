@@ -227,6 +227,7 @@ test('el formulario conserva false y cero y limpia contactos sin consentimiento'
     T32: 'privado@example.test',
     T08: false,
     T12: 0,
+    T14: 'sin_trabajo',
     X03: 'desempleado',
     X04: 'oculto',
     X07: [],
@@ -235,6 +236,7 @@ test('el formulario conserva false y cero y limpia contactos sin consentimiento'
   assert.equal(values.T12, 0)
   assert.equal(values.T04, null)
   assert.equal(values.T32, null)
+  assert.equal(values.X03, null)
   assert.equal(values.X04, null)
   assert.equal(values.X07, null)
   assert.deepEqual(

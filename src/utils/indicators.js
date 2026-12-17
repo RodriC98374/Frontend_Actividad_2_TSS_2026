@@ -3,9 +3,9 @@
 export const indicators = [
   { code: 'I3.1', title: 'Perfil demográfico de titulados', groups: [['T01'], ['T02']] },
   { code: 'I3.2', title: 'Antigüedad y trayectoria profesional', groups: [['T12']], manual: 'El tiempo sin empleo no se grafica: falta confirmar si se mide en meses o años.' },
-  { code: 'I3.3', title: 'Situación ocupacional actual', groups: [['T14', 'X03']] },
-  { code: 'I3.4', title: 'Tiempo hasta el primer empleo del área', groups: [['T21']] },
-  { code: 'I3.5', title: 'Movilidad y rotación laboral', groups: [['T22']] },
+  { code: 'I3.3', title: 'Situación ocupacional actual', groups: [['T14', 'X03'], ['T38'], ['T36'], ['T39'], ['T42'], ['T47']] },
+  { code: 'I3.4', title: 'Tiempo hasta el primer empleo del área', groups: [['T21'], ['T48']] },
+  { code: 'I3.5', title: 'Movilidad y rotación laboral', groups: [['T22'], ['T45'], ['T46']] },
   { code: 'I3.6', title: 'Caracterización de emprendimientos', groups: [['T15'], ['T16'], ['T17'], ['T18'], ['T19']] },
   { code: 'I3.7', title: 'Formación complementaria cursada', groups: [['T04'], ['T05']] },
   { code: 'I3.8', title: 'Intención y preferencia de posgrado', groups: [['T08'], ['T10']] },
@@ -13,14 +13,33 @@ export const indicators = [
   { code: 'I3.10', title: 'Financiamiento usado y previsto', groups: [['T06'], ['X07']] },
   { code: 'I3.11', title: 'Demanda laboral de empleadores', groups: [['E05'], ['E06']] },
   { code: 'I3.12', title: 'Cargos y niveles requeridos', groups: [['E09'], ['E07']] },
-  { code: 'I3.13', title: 'Pertinencia curricular y asignaturas', groups: [['T23'], ['T24'], ['T27'], ['T29']] },
+  { code: 'I3.13', title: 'Pertinencia curricular y asignaturas', groups: [['T23'], ['T24'], ['T44'], ['T27'], ['T29']] },
   { code: 'I3.14', title: 'Competencias técnicas y tendencias', groups: [], manual: 'Las tecnologías y herramientas se responden por escrito: hay que leerlas y clasificarlas.' },
   { code: 'I3.15', title: 'Competencias transversales, ética y valores', groups: [['P09']], manual: 'Las competencias se responden por escrito: hay que leerlas y clasificarlas.' },
   { code: 'I3.16', title: 'Articulación con autoevaluación y plan estratégico', groups: [], manual: 'No se mide con las encuestas: lo redacta el equipo con su respaldo.' },
 ]
 
-const questionNames = {"T01": "edad", "T02": "género", "T04": "nivel de posgrado cursado", "T05": "dónde lo cursó", "T06": "cómo lo financió", "T08": "interés en posgrado", "T09": "área de posgrado de interés", "T10": "institución preferida", "T12": "años de vida profesional", "T14": "situación laboral", "T15": "origen del emprendimiento", "T16": "qué produce el emprendimiento", "T17": "financiamiento externo del negocio", "T18": "satisfacción con el negocio", "T19": "importancia de la formación para emprender", "T21": "tiempo hasta el primer empleo", "T22": "cantidad de empleos", "T23": "satisfacción con la formación", "T24": "concordancia con el trabajo", "T27": "asignaturas útiles", "T29": "asignaturas poco útiles", "X03": "situación laboral", "X06": "área de interés", "X07": "financiamiento previsto", "E05": "contratación en los últimos 5 años", "E06": "intención de contratar", "E07": "nivel de formación que piden", "E09": "cargos que ocupan", "P09": "valores y actitudes"}
+const questionNames = {"T36": "rubro de la organización", "T38": "sector público o privado", "T39": "departamento donde trabaja", "T42": "cargo actual", "T44": "pertinencia del puesto", "T45": "antigüedad en el trabajo", "T46": "medio por el que obtuvo el trabajo", "T47": "remuneración mensual", "T48": "razón de no trabajar en el área", "T01": "edad", "T02": "género", "T04": "nivel de posgrado cursado", "T05": "dónde lo cursó", "T06": "cómo lo financió", "T08": "interés en posgrado", "T09": "área de posgrado de interés", "T10": "institución preferida", "T12": "años de vida profesional", "T14": "situación laboral", "T15": "origen del emprendimiento", "T16": "qué produce el emprendimiento", "T17": "financiamiento externo del negocio", "T18": "satisfacción con el negocio", "T19": "importancia de la formación para emprender", "T21": "tiempo hasta el primer empleo", "T22": "cantidad de empleos", "T23": "satisfacción con la formación", "T24": "concordancia con el trabajo", "T27": "asignaturas útiles", "T29": "asignaturas poco útiles", "X03": "situación laboral", "X06": "área de interés", "X07": "financiamiento previsto", "E05": "contratación en los últimos 5 años", "E06": "intención de contratar", "E07": "nivel de formación que piden", "E09": "cargos que ocupan", "P09": "valores y actitudes"}
 export const missingText = (missing) => [...new Set(missing.map((ids) => questionNames[ids[0]] || ids[0]))].join(', ')
+
+// Medida de los indicadores que tienen una cifra clara; el equipo fija la meta y se compara con ella.
+// Sin meta no se dice «cumple»: no se inventan umbrales.
+export const indicatorMeasures = {
+  'I3.3': { id: 'T14', codes: ['organizacion', 'emprendimiento_tiempo_completo'], label: 'Titulados que trabajan' },
+  'I3.4': { id: 'T21', codes: ['ya_trabajaba_antes_de_titularse', 'menos_de_1_mes', 'entre_1_4_meses'], label: 'Primer empleo del área en menos de 4 meses' },
+  'I3.11': { id: 'E06', codes: ['si_existe_una_alta_probabilidad_de_contratacion', 'si_dependiendo_del_crecimiento_o_nuevos_proyectos_de_la_organizacion'], label: 'Organizaciones que piensan contratar' },
+  'I3.13': { id: 'T44', codes: ['de_acuerdo', 'totalmente_de_acuerdo'], label: 'Trabajo pertinente a la formación' },
+}
+
+export const complianceStates = { cumple: 'Cumple la meta', no_cumple: 'No cumple la meta', sin_meta: 'Sin meta', sin_medida: 'Sin datos para medir' }
+
+// Estado frente a la meta: solo si hay medida y meta (en porcentaje).
+export function compliance(row, target) {
+  if (!row.measure) return null
+  if (target === null || target === undefined || target === '') return 'sin_meta'
+  if (!row.value) return 'sin_medida'
+  return row.value.percentage >= Number(target) ? 'cumple' : 'no_cumple'
+}
 
 export const indicatorStates = {
   con_datos: 'Con datos',
@@ -41,6 +60,10 @@ export function evaluateIndicators(entries) {
         : covered.length < indicator.groups.length || indicator.manual
           ? 'parcial'
           : 'con_datos'
-    return { ...indicator, state, entries: found, missing: indicator.groups.filter((ids) => !covered.includes(ids)) }
+    const measure = indicatorMeasures[indicator.code] || null
+    const data = measure && byId.get(measure.id)?.result
+    const count = data?.items?.filter((i) => measure.codes.includes(String(i.code))).reduce((n, i) => n + i.count, 0) ?? 0
+    const value = data?.denominator ? { count, base: data.denominator, percentage: 100 * count / data.denominator } : null
+    return { ...indicator, state, entries: found, missing: indicator.groups.filter((ids) => !covered.includes(ids)), measure, value }
   })
 }

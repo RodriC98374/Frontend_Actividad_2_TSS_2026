@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { number, plural } from '@/utils/format.js'
 import { shortTitle } from '@/utils/dashboard.js'
-import { chartColor, chartItems } from '@/utils/charts.js'
+import { agreementSides, chartColor, chartInk, chartItems } from '@/utils/charts.js'
 import { Table } from './ui.jsx'
 
 export function DataTable({items}) {
@@ -19,9 +19,39 @@ export function DistributionChart({data, type='bars', title, fieldType}) {
   </>
 }
 
+const pct = (count, base) => base ? 100 * count / base : 0
+const share = (list, base) => {
+  const count = list.reduce((n, o) => n + o.count, 0)
+  return {count, percentage: pct(count, base)}
+}
+
+// Escala de acuerdo centrada: desacuerdo hacia la izquierda y acuerdo hacia la derecha desde la línea del centro.
+// Cada tramo muestra cuántas personas eligieron esa opción; el total de cada lado va arriba.
+export function AgreementBar({items, base, label, legend = true}) {
+  const sides = agreementSides(items)
+  if (!sides || !base) return null
+  const neg = share(sides.neg, base)
+  const pos = share(sides.pos, base)
+  const segment = (o, i) => {
+    const width = pct(o.count, base)
+    return <span key={o.code} style={{width:`${width}%`,background:chartColor(o.code,i),color:chartInk(o.code,i)}} title={`${o.label}: ${number(o.count)} ${plural(o.count, 'persona', 'personas')} (${number(Math.round(width * 10) / 10)} %)`}>{width >= 16 ? number(o.count) : ''}</span>
+  }
+  return <div className="agreement">
+    <div className="agreement-totals"><span>Desacuerdo <strong>{number(Math.round(neg.percentage))} %</strong> · {number(neg.count)}</span><span>Acuerdo <strong>{number(Math.round(pos.percentage))} %</strong> · {number(pos.count)}</span></div>
+    <div className="agreement-bar" role="img" aria-label={`${label}: desacuerdo ${number(neg.count)} personas, acuerdo ${number(pos.count)} personas, de ${number(base)}`}>
+      <div className="agreement-half left">{[...sides.neg].reverse().map(segment)}</div>
+      <div className="agreement-half right">{sides.pos.map(segment)}</div>
+    </div>
+    {sides.neutral.some(o => o.count) && <p className="muted agreement-neutral">{sides.neutral.filter(o => o.count).map(o => `${o.label}: ${number(o.count)} (${number(Math.round(pct(o.count, base)))} %)`).join(' · ')}</p>}
+    {legend ? <ul className="chart-legend inline">{[...sides.neg, ...sides.pos, ...sides.neutral].map((o,i) => <li key={o.code}><span className="chart-dot" style={{background:chartColor(o.code,i)}} />{o.label} <strong>{number(o.count)}</strong></li>)}</ul>
+      : <p className="agreement-counts">{[...sides.neg, ...sides.pos].map((o,i) => <span key={o.code}><span className="chart-dot" style={{background:chartColor(o.code,i)}} />{number(o.count)}</span>)}</p>}
+  </div>
+}
+
 function DistributionShape({data, items, type, id, title}) {
+  if (type === 'diverging' && agreementSides(data.items)) return <AgreementBar items={data.items} base={data.denominator} label={title} />
   if (type === 'stacked' && !data.multiple_selection) {
-    return <div className="single-stack"><div className="stacked-track" role="img" aria-label={`${title}: ${items.map(o => `${o.label} ${number(o.percentage)} %`).join(', ')}`}>{items.map((o,i) => <span key={o.code} style={{flexBasis:`${100*o.count/data.denominator}%`,background:chartColor(o.code,i)}} title={`${o.label}: ${o.count} (${number(o.percentage)} %)`}>{o.percentage >= 12 ? `${number(o.percentage)} %` : ''}</span>)}</div>
+    return <div className="single-stack"><div className="stacked-track" role="img" aria-label={`${title}: ${items.map(o => `${o.label} ${number(o.percentage)} %`).join(', ')}`}>{items.map((o,i) => <span key={o.code} style={{flexBasis:`${100*o.count/data.denominator}%`,background:chartColor(o.code,i),color:chartInk(o.code,i)}} title={`${o.label}: ${o.count} (${number(o.percentage)} %)`}>{o.percentage >= 7 ? number(o.count) : ''}</span>)}</div>
       <ul className="chart-legend">{items.map((o,i) => <li key={o.code}><span className="chart-dot" style={{background:chartColor(o.code,i)}} /><span>{o.label}<strong>{number(o.count)} · {number(o.percentage)} %</strong></span></li>)}</ul></div>
   }
   if (type === 'pie' && !data.multiple_selection) {
@@ -40,9 +70,9 @@ function DistributionShape({data, items, type, id, title}) {
 export function ThemeChart({entries, compact=false, title="Valoraciones del tema"}) {
   const items = entries[0].result.items
   return <section className="panel padded theme-chart"><h2>{title}</h2><small className="muted">{entries.length} preguntas · base válida por pregunta</small>
-    <ul className="chart-legend inline">{items.map((o,i) => <li key={o.code}><span className="chart-dot" style={{background:chartColor(o.code,i)}} />{o.label}</li>)}</ul>
+    <ul className="chart-legend inline">{(agreementSides(items) ? [...agreementSides(items).neg, ...agreementSides(items).pos, ...agreementSides(items).neutral] : items).map((o,i) => <li key={o.code}><span className="chart-dot" style={{background:chartColor(o.code,i)}} />{o.label}</li>)}</ul>
     {(compact ? entries.slice(0,5) : entries).map(entry => <div className="theme-chart-row" key={entry.field.id}><div><strong>{shortTitle(entry.field)}</strong><small>{number(entry.result.denominator)} {plural(entry.result.denominator, 'respuesta válida', 'respuestas válidas')}</small></div>
-      {entry.result.denominator ? <><div className="stacked-track" aria-hidden="true">{entry.result.items.map((o,i) => <span key={o.code} style={{flexBasis:`${100*o.count/entry.result.denominator}%`,background:chartColor(o.code,i)}} title={`${o.label}: ${number(o.percentage)} %`}>{o.percentage >= 12 ? `${number(o.percentage)} %` : ''}</span>)}</div><details><summary>Ver detalle</summary><p>{entry.field.label}</p><DataTable items={entry.result.items} /></details></> : <p>Sin respuestas válidas</p>}
+      {entry.result.denominator ? <>{agreementSides(entry.result.items) ? <AgreementBar items={entry.result.items} base={entry.result.denominator} label={shortTitle(entry.field)} legend={false} /> : <div className="stacked-track" aria-hidden="true">{entry.result.items.map((o,i) => <span key={o.code} style={{flexBasis:`${100*o.count/entry.result.denominator}%`,background:chartColor(o.code,i),color:chartInk(o.code,i)}} title={`${o.label}: ${number(o.count)} (${number(o.percentage)} %)`}>{o.percentage >= 7 ? number(o.count) : ''}</span>)}</div>}<details><summary>Ver detalle</summary><p>{entry.field.label}</p><DataTable items={entry.result.items} /></details></> : <p>Sin respuestas válidas</p>}
     </div>)}
     {compact && entries.length > 5 && <details className="guided-details"><summary>Ver las {entries.length - 5} preguntas restantes</summary><ThemeChart entries={entries.slice(5)} title="Más valoraciones" /></details>}
   </section>

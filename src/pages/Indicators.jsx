@@ -1,46 +1,71 @@
 import { useState } from 'react'
 import { useOutletContext } from 'react-router-dom'
 import CommitteeReport from '@/components/CommitteeReport.jsx'
+import Triangulation from '@/components/Triangulation.jsx'
 import useResource from '@/hooks/useResource.js'
 import { PageTitle, Resource } from '@/components/ui.jsx'
 import { ResultCard } from '@/pages/Results.jsx'
-import { evaluateIndicators, indicatorStates, missingText } from '@/utils/indicators.js'
+import { api } from '@/services/api.js'
+import { number } from '@/utils/format.js'
+import { compliance, complianceStates, evaluateIndicators, indicatorStates, missingText } from '@/utils/indicators.js'
+
+const measureText = (value) => value ? `${number(Math.round(value.percentage))} % · ${number(value.count)} de ${number(value.base)}` : '—'
 
 export default function Indicators() {
   const { dataset } = useOutletContext()
   const path = `/datasets/${dataset.id}/analytics/overview`
   const graduates = useResource(path, { survey_type: 'titulados', filters: [] })
   const employers = useResource(path, { survey_type: 'empleadores', filters: [] })
-  const withSurvey = (resource, survey) => (resource.data?.data.results || []).map((e) => ({ ...e, survey }))
-  // Las recomendaciones quedan en este navegador; no se envían al servidor.
-  const notesKey = `acredi:recomendaciones:${dataset.id}`
-  const [notes, setNotes] = useState(() => {
+  // Recomendaciones y metas guardadas en el estudio: las ve todo el equipo y salen en el informe.
+  const reviews = useResource(`/datasets/${dataset.id}/indicator-reviews`)
+  // Lo guardado se suma sin volver a cargar la lista, para que la tabla no se cierre ni salte al guardar.
+  const [overrides, setOverrides] = useState({})
+  const saved = { ...Object.fromEntries((reviews.data?.data || []).map((r) => [r.indicator_code, r])), ...overrides }
+  const [drafts, setDrafts] = useState({})
+  const [status, setStatus] = useState({})
+  const draft = (code, key) => drafts[code]?.[key] ?? saved[code]?.[key] ?? ''
+  const edit = (code, key, value) => setDrafts((d) => ({ ...d, [code]: { ...d[code], [key]: value } }))
+  async function save(code, key) {
+    const value = drafts[code]?.[key]
+    if (value === undefined || value === (saved[code]?.[key] ?? '')) return
+    setStatus((s) => ({ ...s, [code]: 'Guardando…' }))
     try {
-      return JSON.parse(localStorage.getItem(notesKey)) || {}
-    } catch {
-      return {}
-    }
-  })
-  function setNote(code, text) {
-    const next = { ...notes, [code]: text }
-    setNotes(next)
-    try {
-      localStorage.setItem(notesKey, JSON.stringify(next))
-    } catch {
-      // Sin almacenamiento, el texto sigue disponible hasta cerrar la página.
+      const result = await api.put(`/datasets/${dataset.id}/indicator-reviews/${code}`, { [key]: value === '' ? null : key === 'target' ? Number(value) : value })
+      setOverrides((o) => ({ ...o, [code]: result.data }))
+      setDrafts((d) => ({ ...d, [code]: { ...d[code], [key]: undefined } }))
+      setStatus((s) => ({ ...s, [code]: 'Guardado en el estudio' }))
+    } catch (e) {
+      setStatus((s) => ({ ...s, [code]: e.message || 'No se pudo guardar' }))
     }
   }
+  // Antes las recomendaciones vivían solo en el navegador: se ofrece pasarlas al estudio una vez.
+  const localKey = `acredi:recomendaciones:${dataset.id}`
+  const [local, setLocal] = useState(() => {
+    try { return JSON.parse(localStorage.getItem(localKey)) || {} } catch { return {} }
+  })
+  const pending = reviews.data ? Object.entries(local).filter(([code, text]) => text?.trim() && !saved[code]?.note) : []
+  async function moveLocal() {
+    for (const [code, note] of pending) {
+      const result = await api.put(`/datasets/${dataset.id}/indicator-reviews/${code}`, { note })
+      setOverrides((o) => ({ ...o, [code]: result.data }))
+    }
+    try { localStorage.removeItem(localKey) } catch { /* sin almacenamiento: nada que borrar */ }
+    setLocal({})
+  }
   const [date] = useState(() => new Date().toLocaleDateString('es-BO'))
-  const ready = graduates.data && employers.data
+  const ready = graduates.data && employers.data && reviews.data
   const totals = {
     titulados: graduates.data?.data.total_responses,
     empleadores: employers.data?.data.total_responses,
   }
   const [open, setOpen] = useState(null)
+  const withSurvey = (resource, survey) => (resource.data?.data.results || []).map((e) => ({ ...e, survey }))
   const rows = evaluateIndicators([...withSurvey(graduates, 'titulados'), ...withSurvey(employers, 'empleadores')])
+    .map((row) => ({ ...row, target: saved[row.code]?.target ?? null, compliance: compliance(row, saved[row.code]?.target) }))
+  const notes = Object.fromEntries(Object.entries(saved).map(([code, r]) => [code, r.note || '']))
   return (
     <>
-      {ready && <CommitteeReport dataset={dataset} rows={rows} totals={totals} notes={notes} date={date} />}
+      {ready && <CommitteeReport dataset={dataset} rows={rows} totals={totals} notes={notes} date={date} comparison={<Triangulation entries={[...withSurvey(graduates, 'titulados'), ...withSurvey(employers, 'empleadores')]} />} />}
       <div className="screen-only">
       <PageTitle
         title="Indicadores"
@@ -53,17 +78,26 @@ export default function Indicators() {
       />
       <p className="muted">
         Cada fila es un indicador de la lista de acreditación ARCUSUR: «I3.1» es el indicador 1 del criterio 3
-        (mercado laboral). La relación con las preguntas es provisional. «Con datos» no significa que el indicador se cumpla.
+        (mercado laboral). La relación con las preguntas es provisional. «Con datos» no significa que el indicador se cumpla:
+        eso lo dice la meta, que fija el equipo en los indicadores con una medida.
       </p>
+      {pending.length > 0 && (
+        <div className="notice">
+          <p>Este navegador tiene {pending.length === 1 ? '1 recomendación guardada' : `${pending.length} recomendaciones guardadas`} solo aquí. Pásalas al estudio para que las vea todo el equipo.</p>
+          <button className="button small" onClick={moveLocal}>Guardar en el estudio</button>
+        </div>
+      )}
       <Resource resource={graduates}>
         <Resource resource={employers}>
+          <Resource resource={reviews}>
+          <Triangulation entries={[...withSurvey(graduates, 'titulados'), ...withSurvey(employers, 'empleadores')]} />
           <p className="indicator-totals">
             {Object.entries(indicatorStates).map(([state, title]) => `${title}: ${rows.filter((r) => r.state === state).length}`).join(' · ')}
           </p>
           <div className="table-scroll">
             <table className="indicator-table">
               <thead>
-                <tr><th>Código</th><th>Indicador</th><th>Estado</th><th>Detalle</th></tr>
+                <tr><th>Código</th><th>Indicador</th><th>Evidencia</th><th>Medida</th><th>Meta</th><th>Detalle</th></tr>
               </thead>
               {rows.map((row) => (
                 <tbody key={row.code}>
@@ -71,6 +105,8 @@ export default function Indicators() {
                     <td className="indicator-code">{row.code}</td>
                     <td>{row.title}</td>
                     <td><span className={`status indicator-${row.state}`}>{indicatorStates[row.state]}</span></td>
+                    <td>{row.measure ? <>{measureText(row.value)}<small className="cell-sub">{row.measure.label}</small></> : <span className="muted">—</span>}</td>
+                    <td>{row.compliance ? <>{row.target !== null && `${number(row.target)} % · `}<span className={`status compliance-${row.compliance}`}>{complianceStates[row.compliance]}</span></> : <span className="muted">—</span>}</td>
                     <td>
                       <button className="button small" aria-expanded={open === row.code} onClick={() => setOpen(open === row.code ? null : row.code)}>
                         {open === row.code ? 'Cerrar' : 'Ver'}
@@ -79,19 +115,28 @@ export default function Indicators() {
                   </tr>
                   {open === row.code && (
                     <tr>
-                      <td colSpan={4} className="indicator-detail">
+                      <td colSpan={6} className="indicator-detail">
                         {row.manual && <p>{row.manual}</p>}
                         {row.missing.length > 0 && (
                           <p className="muted">Todavía sin respuestas sobre: {missingText(row.missing)}.</p>
+                        )}
+                        {row.measure && (
+                          <div className="indicator-measure">
+                            <p><strong>{row.measure.label}:</strong> {measureText(row.value)}</p>
+                            <label>
+                              Meta del equipo (%)
+                              <input type="number" min="0" max="100" step="1" value={draft(row.code, 'target')} onChange={(e) => edit(row.code, 'target', e.target.value)} onBlur={() => save(row.code, 'target')} />
+                            </label>
+                          </div>
                         )}
                         {row.entries.map((e) => (
                           <ResultCard key={e.field.id} entry={e} datasetId={dataset.id} survey={e.survey} filters={[]} />
                         ))}
                         <label className="indicator-note">
                           Recomendación del equipo
-                          <textarea rows={3} maxLength={3000} value={notes[row.code] || ''} onChange={(e) => setNote(row.code, e.target.value)} />
+                          <textarea rows={3} maxLength={3000} value={draft(row.code, 'note')} onChange={(e) => edit(row.code, 'note', e.target.value)} onBlur={() => save(row.code, 'note')} />
                         </label>
-                        <small className="muted">Se guarda solo en este navegador.</small>
+                        <small className="muted" role="status">{status[row.code] || 'Se guarda en el estudio al salir del campo; la ve todo el equipo.'}</small>
                       </td>
                     </tr>
                   )}
@@ -99,6 +144,7 @@ export default function Indicators() {
               ))}
             </table>
           </div>
+          </Resource>
         </Resource>
       </Resource>
       </div>

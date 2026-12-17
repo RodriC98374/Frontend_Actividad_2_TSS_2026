@@ -9,7 +9,9 @@ const entry = (id, denominator = 1) => ({ field: { id }, result: { denominator }
 
 test('cada indicador refleja cuánta evidencia tienen sus preguntas', () => {
   const rows = Object.fromEntries(evaluateIndicators([entry('X03'), entry('T08'), entry('P09'), entry('T22', 0)]).map((r) => [r.code, r]))
-  assert.equal(rows['I3.3'].state, 'con_datos')
+  // I3.3 ahora también pide sector, rubro, departamento, cargo y remuneración (catálogo v2).
+  assert.equal(rows['I3.3'].state, 'parcial')
+  assert.deepEqual(rows['I3.3'].missing, [['T38'], ['T36'], ['T39'], ['T42'], ['T47']])
   assert.equal(rows['I3.8'].state, 'parcial')
   assert.deepEqual(rows['I3.8'].missing, [['T10']])
   assert.equal(rows['I3.15'].state, 'parcial')

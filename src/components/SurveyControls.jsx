@@ -66,9 +66,9 @@ export function ValueInput({ field, value, onChange, required = false }) {
         ? 'date'
         : ['T32', 'E00'].includes(field.id)
           ? 'email'
-          : field.id === 'T34'
-            ? 'url'
-            : 'text'
+          : 'text'
+  // LinkedIn como texto: el navegador rechaza «linkedin.com/in/…» sin https:// y el servidor ya lo completa.
+  const isLink = field.id === 'T34'
   return (
     <div className="field">
       <label htmlFor={id}>
@@ -78,6 +78,8 @@ export function ValueInput({ field, value, onChange, required = false }) {
       <input
         id={id}
         type={type}
+        inputMode={isLink ? 'url' : undefined}
+        placeholder={isLink ? 'linkedin.com/in/tu-perfil' : undefined}
         value={value ?? ''}
         min={type === 'number' ? (numberRanges[field.id]?.[0] ?? 0) : undefined}
         max={type === 'number' ? numberRanges[field.id]?.[1] : undefined}

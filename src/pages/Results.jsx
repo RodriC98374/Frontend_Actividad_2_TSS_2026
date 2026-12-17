@@ -10,7 +10,7 @@ import VisualSummary from '@/components/VisualSummary.jsx'
 import { shortTitle } from '@/utils/dashboard.js'
 import CompareResults from '@/components/CompareResults.jsx'
 import { DistributionChart, DataTable, ThemeChart } from '@/components/ResultCharts.jsx'
-import { chartLabels, chartOptions, defaultChart, scaleGroups, headlineMetrics } from '@/utils/charts.js'
+import { chartLabels, chartOptions, defaultChart, scaleGroups, keyFigures } from '@/utils/charts.js'
 
 export default function Results() {
   const { dataset } = useOutletContext()
@@ -33,7 +33,7 @@ export default function Results() {
   const selected = populationFields.find(f => f.id === population)
   const availableTopics = new Set(fields.map(f => topicFor(f.id)))
   const visible = (data?.results || []).filter(r => topic === 'all' || topicFor(r.field.id) === topic)
-  const metrics = headlineMetrics(data?.results || [])
+  const figures = keyFigures(data?.results || [], survey)
   const groups = Object.entries(topics).filter(([id]) => id !== 'all').map(([id,title]) => ({id,title,entries:visible.filter(e => topicFor(e.field.id) === id)})).filter(g => g.entries.length)
   return <>
     <PageTitle title="Resultados" actions={<button className="button primary" disabled={!data?.results.length} onClick={() => downloadCsv(resultsCsv([{ survey, results: data.results }]), `resultados-${survey}.csv`)}>Descargar todas las preguntas</button>} />
@@ -59,7 +59,8 @@ export default function Results() {
     </section>
     <Resource resource={summary}>
       {data && <>
-        <p className="results-base" aria-live="polite"><strong>{number(data.filtered_responses)} {plural(data.filtered_responses, 'participante', 'participantes')}</strong> en la selección, de {number(data.total_responses)} incorporados{origin && ` (${origin === 'import' ? 'solo archivos' : 'solo formulario'})`}. Cada gráfico indica su base.{metrics.map(m => <span key={m.id}> {m.title}: <strong>{number(m.percentage)} %</strong> ({number(m.count)} de {number(m.base)}).</span>)}</p>
+        <p className="results-base" aria-live="polite"><strong>{number(data.filtered_responses)} {plural(data.filtered_responses, 'participante', 'participantes')}</strong> en la selección, de {number(data.total_responses)} incorporados{origin && ` (${origin === 'import' ? 'solo archivos' : 'solo formulario'})`}. Cada gráfico indica su base.</p>
+        {figures.length > 0 && <section className="key-figures" aria-label="Cifras clave">{figures.map(f => <div key={f.title}><span>{f.title}</span><strong>{number(Math.round(f.percentage))} %</strong><small>{number(f.count)} de {number(f.base)}</small><p>{f.reading}</p></div>)}</section>}
         {data.total_responses > 0 && <Completeness survey={survey} results={data.results} />}
         {data.total_responses > 0 && <div className="results-mode" role="group" aria-label="Tipo de análisis">
           <button type="button" className="button" aria-pressed={!comparing} onClick={() => setComparing(false)}>Una pregunta a la vez</button>

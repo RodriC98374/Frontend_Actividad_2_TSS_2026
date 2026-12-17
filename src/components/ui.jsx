@@ -28,7 +28,8 @@ export function ErrorNotice({ error, retry }) {
           El estado cambió. Actualiza los datos antes de volver a confirmar.
         </p>
       )}
-      {Object.entries(error.errors || {}).map(([field, messages]) => (
+      {/* Las referencias internas (…_id) no ayudan a quien usa el sistema. */}
+      {Object.entries(error.errors || {}).filter(([field]) => !field.endsWith('_id')).map(([field, messages]) => (
         <p key={field}>
           {field}:{' '}
           {Array.isArray(messages) ? messages.join(' ') : String(messages)}

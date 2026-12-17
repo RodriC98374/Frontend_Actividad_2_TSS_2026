@@ -14,19 +14,43 @@ export function topicFor(id) {
   if (['X05', 'X06', 'X07'].includes(id)) return 'education'
   const n = /^T\d+$/.test(id) ? Number(id.slice(1)) : -1
   if (n >= 3 && n <= 11) return 'education'
-  if ((n >= 12 && n <= 14) || (n >= 20 && n <= 22)) return 'employment'
+  if ((n >= 12 && n <= 14) || (n >= 20 && n <= 22) || (n >= 35 && n <= 49)) return 'employment'
   if (n >= 15 && n <= 19) return 'business'
   if (n >= 23 && n <= 30) return 'training'
   return 'other'
 }
 
+const plain = text => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+const formsMetadata = new Set(['id', 'hora de inicio', 'hora de finalizacion', 'hora de la ultima modificacion', 'correo electronico', 'nombre', 'marca temporal', 'total de puntos', 'comentarios del cuestionario', 'start time', 'completion time', 'last modified time', 'email', 'name', 'timestamp', 'total points', 'quiz feedback'])
+
+// Columnas que Microsoft o Google Forms agregan y que no son preguntas: Id, horas, «Puntos: …», «Comentarios: …».
+export function isFormsMetadata(header) {
+  const h = plain(header)
+  return formsMetadata.has(h) || /^(puntos|comentarios|points|feedback)\s*:/.test(h)
+}
+
+// Separador evidente en los ejemplos: «;» (Microsoft Forms) o «,» fuera de paréntesis (Google Forms).
+export function guessDelimiter(samples) {
+  const texts = (samples || []).map(String).filter(Boolean)
+  if (!texts.length) return ''
+  if (texts.some(t => t.includes(';'))) return ';'
+  const outside = t => t.replace(/\([^)]*\)?/g, '')
+  if (texts.some(t => outside(t).includes(','))) return ','
+  if (texts.some(t => t.includes('|'))) return '|'
+  return ''
+}
+
 // Never infer a scalar mapping when two columns claim the same question.
+// Las columnas sin pregunta que son datos del formulario quedan como «No analizar» (se pueden corregir).
 export function suggestMapping(columns) {
   const counts = new Map()
   for (const c of columns) if (c.field_candidates.length === 1)
     counts.set(c.field_candidates[0], (counts.get(c.field_candidates[0]) || 0) + 1)
-  return Object.fromEntries(columns.filter(c => c.field_candidates.length === 1 && counts.get(c.field_candidates[0]) === 1)
-    .map(c => [c.column_index, c.field_candidates[0]]))
+  return Object.fromEntries(columns.flatMap(c => {
+    if (c.field_candidates.length === 1 && counts.get(c.field_candidates[0]) === 1) return [[c.column_index, c.field_candidates[0]]]
+    if (!c.field_candidates.length && isFormsMetadata(c.header)) return [[c.column_index, 'ignore']]
+    return []
+  }))
 }
 
 export function populationFilter(field, value) {

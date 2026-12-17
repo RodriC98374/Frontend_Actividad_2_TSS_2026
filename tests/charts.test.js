@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { chartOptions, chartItems, defaultChart, scaleGroups, headlineMetrics } from '../src/utils/charts.js'
+import { chartOptions, chartItems, defaultChart, scaleGroups, headlineMetrics, keyFigures, agreementSides } from '../src/utils/charts.js'
 
 const entry = (id, items, type='scale') => ({field:{id,type},kind:'distribution',result:{denominator:10,items}})
 test('una selección múltiple nunca se ofrece como torta', () => {
@@ -38,4 +38,17 @@ test('categorías ordenadas de mayor a menor; escalas y rangos conservan su orde
   assert.deepEqual(cat.empty.map(o => o.code),['b'])
   assert.deepEqual(chartItems(items,'range').shown.map(o => o.code),['a','b','c'])
   assert.equal(chartItems(items,'scale').empty.length,0)
+})
+
+test('las cifras clave cuentan personas sobre la base de cada pregunta', () => {
+  const work=entry('T14',[{code:'organizacion',count:139},{code:'sin_trabajo',count:28},{code:'emprendimiento_tiempo_completo',count:17}])
+  work.result.denominator=184
+  const [trabajan]=keyFigures([work],'titulados')
+  assert.deepEqual([trabajan.count,trabajan.base,Math.round(trabajan.percentage)],[156,184,85])
+  assert.deepEqual(keyFigures([],'titulados'),[])
+})
+test('la escala de acuerdo se divide en desacuerdo, acuerdo y neutras', () => {
+  const sides=agreementSides([{code:'totalmente_de_acuerdo'},{code:'parcialmente_de_acuerdo'},{code:'totalmente_desacuerdo'},{code:'no_sabe'}])
+  assert.deepEqual([sides.neg.map(o=>o.code),sides.pos.map(o=>o.code),sides.neutral.map(o=>o.code)],[['totalmente_desacuerdo'],['parcialmente_de_acuerdo','totalmente_de_acuerdo'],['no_sabe']])
+  assert.equal(agreementSides([{code:'insatisfecho'},{code:'satisfecho'}]),null)
 })

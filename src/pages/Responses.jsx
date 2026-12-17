@@ -83,13 +83,16 @@ export default function Responses() {
             <Table headers={['Respuesta', 'Origen', 'Estado', 'Fecha', '']}>
               {rows.data.data.map((r) => (
                 <tr key={r.id}>
-                  <td className="mono">
-                    {r.id.slice(0, 8)}
+                  <td>
+                    {r.source_row_number ? `Fila ${r.source_row_number}` : <span className="mono">{r.id.slice(-8)}</span>}
                     <small className="cell-sub">
                       Revisión {r.response_revision}
                     </small>
                   </td>
-                  <td>{label(r.source_kind)}</td>
+                  <td>
+                    {label(r.source_kind)}
+                    {r.source_name && <small className="cell-sub">{r.source_name}</small>}
+                  </td>
                   <td>{r.included ? 'Incluida' : 'Excluida'}</td>
                   <td>{date(r.created_at)}</td>
                   <td>
@@ -151,11 +154,11 @@ export function ResponseDetail() {
               Respuestas del estudio
             </Link>
             <span>/</span>
-            <span className="mono">{response.id.slice(0, 8)}</span>
+            <span>{response.source_row_number ? `Fila ${response.source_row_number}` : response.id.slice(-8)}</span>
           </div>
           <PageTitle
             title="Detalle de respuesta"
-            description={`${label(response.source_kind)} · Revisión ${response.response_revision} · ${date(response.created_at)}`}
+            description={`${label(response.source_kind)}${response.source_name ? ` «${response.source_name}», fila ${response.source_row_number}` : ''} · Revisión ${response.response_revision} · ${date(response.created_at)}`}
           />
           <div className="two-columns">
             <section className="panel">

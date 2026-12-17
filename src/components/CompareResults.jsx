@@ -16,6 +16,9 @@ const suggestions = [
   ['T01', 'T09', '¿Qué área de posgrado interesa según la edad? (I3.9)'],
   ['T14', 'T08', '¿Quién quiere hacer un posgrado? (I3.8)'],
   ['T04', 'T06', '¿Cómo se financia cada nivel de posgrado? (I3.10)'],
+  ['T38', 'T47', '¿Se gana distinto en el sector público y en el privado? (I3.3)'],
+  ['T45', 'T47', '¿La remuneración crece con la antigüedad? (I3.5)'],
+  ['T44', 'T23', '¿Quien trabaja en lo suyo valora mejor la formación? (I3.13)'],
   ['X05', 'X06', '¿Qué nivel y área de posgrado se buscan? (I3.9)'],
   ['E03', 'E06', '¿Qué tamaño de organización piensa contratar? (I3.11)'],
   ['E05', 'E06', '¿Quien ya contrató volvería a hacerlo? (I3.11)'],
@@ -59,7 +62,7 @@ export default function CompareResults({datasetId, survey, fields, filters, vers
     </ActionForm>
     {dirty && <p className="notice">Pulsa «Mostrar comparación» para aplicar las preguntas que acabas de elegir.</p>}
     {spec && !dirty && <Resource resource={result}>{data && (data.data_version !== version ? <p className="notice">Los datos del estudio cambiaron. <button className="button" onClick={onRefresh}>Actualizar panel</button></p> : <>
-      <h3>{firstField?.label} / {secondField?.label}</h3>
+      <h3 className="compare-title">{firstField?.label} / {secondField?.label}</h3>
       <Select label="Ver como" value={view} onChange={e => setView(e.target.value)} options={[{value:'stacked',label:'Barras al 100 %'},{value:'grouped',label:'Columnas agrupadas'},{value:'table',label:'Tabla de intersecciones'}]} />
       {view === 'table' || !data.denominator
         ? <RelationChart data={data} rowLabel={firstField?.label} columnLabel={secondField?.label} />

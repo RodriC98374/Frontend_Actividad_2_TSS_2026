@@ -29,10 +29,11 @@ export function buildMapping(columns, mapping, firstColumn, lastColumn) {
 // Valores posibles de las preguntas numéricas; deben coincidir con Normalizer::RANGES del backend.
 export const numberRanges = { T12: [0, 50] }
 const workers = ['organizacion', 'emprendimiento_tiempo_completo']
+// Preguntas del trabajo actual (solo quien trabaja en una organización) y de quien no trabaja.
+const currentJob = ['T35', 'T36', 'T37', 'T38', 'T39', 'T40', 'T41', 'T42', 'T43', 'T44', 'T45', 'T46', 'T47']
+const notWorking = ['T48', 'T49']
 export function isCaptureFieldRequired(id, answers, requiredFields = []) {
   if (requiredFields.includes(id)) return true
-  if (id === 'X04')
-    return ['empleado', 'independiente', 'emprendimiento'].includes(answers.X03)
   // Quien trabaja en una organización debe indicar cuánto tardó en conseguir su primer trabajo.
   if (id === 'T21') return answers.T14 === 'organizacion'
   return false
@@ -66,11 +67,10 @@ export function isCaptureFieldVisible(id, answers) {
   )
     return false
   if (id === 'T20' && !workers.includes(answers.T14)) return false
-  if (
-    id === 'X04' &&
-    !['empleado', 'independiente', 'emprendimiento'].includes(answers.X03)
-  )
-    return false
+  // X03 repetía la situación laboral (T14) y X04 el rubro (T36): se pregunta una sola vez, con la pregunta original.
+  if (id === 'X03' || id === 'X04') return false
+  if (currentJob.includes(id) && answers.T14 !== 'organizacion') return false
+  if (notWorking.includes(id) && answers.T14 !== 'sin_trabajo') return false
   return true
 }
 export function captureAnswers(fields, values) {

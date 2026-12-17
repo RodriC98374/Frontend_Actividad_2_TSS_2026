@@ -5,12 +5,13 @@
  * como acento (franja superior, pestaña activa) o para lo negativo.
  */
 :root {
-  --chart-1: #0B3A75;
-  --chart-2: #4F7DB3;
+  /* Gráficos: azul (acuerdo, sí, barras) y rojo (desacuerdo, no) en dos intensidades; gris neutro para «No sabe». */
+  --chart-1: #2B5F9E;
+  --chart-2: #7DA7DE;
   --chart-3: #5B6F8A;
-  --chart-4: #A11D2B;
-  --chart-5: #C0605A;
-  --chart-6: #8592A3;
+  --chart-4: #B23A44;
+  --chart-5: #EE8B84;
+  --chart-6: #B9BFC8;
   --chart-7: #2F6B3B;
   --chart-8: #8A5A00;
   --header-height: 52px;
@@ -335,3 +336,52 @@ th { text-transform: none; letter-spacing: 0; font-size: 13px; }
 .tabs a, .tabs button { padding: 10px 14px; border-radius: var(--radius) var(--radius) 0 0; }
 .tabs a:hover, .tabs button:hover { background: var(--raised); }
 .tabs .active:hover, .tabs [aria-current='page']:hover { background: var(--active-strong); }
+
+/* Cruce: separar el título del resultado del botón «Mostrar comparación». */
+.compare-title { margin-top: 24px; }
+
+/* Tablas angostas: no partir palabras cortas («Incluid/a») ni botones («Abri/r»); los textos largos siguen pasando de línea. */
+td { overflow-wrap: break-word; }
+td .button { white-space: nowrap; }
+
+/* Escala de acuerdo centrada: desacuerdo a la izquierda, acuerdo a la derecha. */
+.agreement { display: grid; gap: 6px; }
+.agreement-totals { display: flex; justify-content: space-between; gap: 12px; font-size: var(--text-small); color: var(--muted); }
+.agreement-totals strong { color: var(--text); font-weight: 600; }
+.agreement-bar { display: grid; grid-template-columns: 1fr 1fr; min-height: 30px; }
+.agreement-half { display: flex; gap: 2px; }
+.agreement-half.left { justify-content: flex-end; padding-right: 1px; border-right: 2px solid var(--text); }
+.agreement-half.right { padding-left: 1px; }
+.agreement-half span { display: grid; place-items: center; min-width: 0; font-size: 12px; font-weight: 600; white-space: nowrap; }
+.agreement-half.left span:first-child { border-radius: 4px 0 0 4px; }
+.agreement-half.right span:last-child { border-radius: 0 4px 4px 0; }
+.agreement-neutral { margin: 0; font-size: var(--text-caption); }
+.stacked-track { gap: 2px; }
+.stacked-track span { white-space: nowrap; }
+.agreement-counts { display: flex; flex-wrap: wrap; gap: 4px 12px; margin: 0; font-size: var(--text-caption); color: var(--muted); }
+.agreement-counts > span { display: inline-flex; align-items: center; gap: 4px; }
+
+/* Cifras clave: porcentaje grande, cuántas personas y sobre qué base, y una frase de lectura. */
+.key-figures { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; margin: 16px 0 24px; }
+.key-figures > div { display: grid; gap: 4px; align-content: start; padding: 16px 18px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.key-figures span { font-size: var(--text-small); color: var(--muted); font-weight: 500; }
+.key-figures strong { font-size: 30px; line-height: 1.1; font-weight: 600; color: var(--text); }
+.key-figures small { font-size: var(--text-small); color: var(--text); }
+.key-figures p { margin: 6px 0 0; font-size: var(--text-caption); color: var(--muted); line-height: 1.45; }
+
+/* Estado frente a la meta: siempre con texto, nunca solo color. */
+.compliance-cumple { color: var(--positive); background: transparent; }
+.compliance-no_cumple { color: var(--danger, #A11D2B); background: transparent; }
+.compliance-sin_meta, .compliance-sin_medida { color: var(--muted); background: transparent; }
+.indicator-measure { display: flex; flex-wrap: wrap; align-items: end; gap: 12px 24px; margin: 8px 0 16px; }
+.indicator-measure p { margin: 0; }
+.indicator-measure label { display: grid; gap: 4px; font-size: var(--text-small); }
+.indicator-measure input { width: 120px; }
+
+/* Titulados frente a empleadores: mismo tema, dos miradas lado a lado. */
+.triangulation { margin-bottom: 24px; }
+.triangulation-pair { padding-top: 16px; border-top: 1px solid var(--border); margin-top: 16px; }
+.triangulation-pair h3 { margin: 0 0 12px; font-size: var(--text-body); }
+.triangulation-sides { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px 32px; }
+.triangulation-side { display: grid; gap: 6px; align-content: start; }
+.triangulation-side small { color: var(--muted); }

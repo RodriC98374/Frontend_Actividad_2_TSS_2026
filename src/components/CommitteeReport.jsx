@@ -1,7 +1,7 @@
 import { DataTable } from '@/components/ResultCharts.jsx'
 import { number, plural, surveyLabels } from '@/utils/format.js'
 import { shortTitle } from '@/utils/dashboard.js'
-import { indicatorStates, missingText } from '@/utils/indicators.js'
+import { complianceStates, indicatorStates, missingText } from '@/utils/indicators.js'
 
 function Evidence({ entry }) {
   const { field, result, survey } = entry
@@ -19,7 +19,7 @@ function Evidence({ entry }) {
 }
 
 // Solo se ve al imprimir o guardar como PDF.
-export default function CommitteeReport({ dataset, rows, totals, notes, date }) {
+export default function CommitteeReport({ dataset, rows, totals, notes, date, comparison = null }) {
   return (
     <article className="print-only report">
       <div className="report-logos">
@@ -36,10 +36,12 @@ export default function CommitteeReport({ dataset, rows, totals, notes, date }) 
         Relación provisional entre indicadores y preguntas, pendiente de aprobar. «Con datos» significa que
         hay respuestas para revisar, no que el indicador se cumpla.
       </p>
+      {comparison}
       {rows.map((row) => (
         <section key={row.code} className="report-indicator">
           <h2>{row.code} · {row.title}</h2>
           <p><strong>Estado:</strong> {indicatorStates[row.state]}</p>
+          {row.measure && <p><strong>{row.measure.label}:</strong> {row.value ? `${number(Math.round(row.value.percentage))} % (${number(row.value.count)} de ${number(row.value.base)})` : 'sin datos'}{row.target !== null && row.target !== undefined ? ` · Meta: ${number(row.target)} % · ${complianceStates[row.compliance]}` : ' · Meta: sin definir'}</p>}
           {row.manual && <p>{row.manual}</p>}
           {row.missing.length > 0 && <p>Todavía sin respuestas sobre: {missingText(row.missing)}.</p>}
           {row.entries.map((e) => <Evidence key={e.field.id} entry={e} />)}

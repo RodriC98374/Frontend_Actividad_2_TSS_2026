@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { suggestMapping, similarField, topicFor, populationFilter } from '../src/utils/workflow.js'
+import { suggestMapping, similarField, topicFor, populationFilter, guessDelimiter } from '../src/utils/workflow.js'
 import { clearInvitationFragment, captureSteps, captureAnswers, isCaptureFieldRequired, rangeError } from '../src/utils/survey.js'
 
 test('retirar el token de invitación conserva la entrada del enrutador y la consulta pública', () => {
@@ -22,6 +22,22 @@ test('el reconocimiento no adivina columnas ambiguas ni duplica preguntas', () =
     {column_index:3,field_candidates:['T01','T02']},
     {column_index:4,field_candidates:[]},
   ]), {0:'T03'})
+})
+test('el separador se sugiere solo cuando los ejemplos lo muestran', () => {
+  assert.equal(guessDelimiter(['Base de Datos;Redes;', 'T.I.S.;']), ';')
+  assert.equal(guessDelimiter(['Técnico (desarrollo, redes), Analista (sistemas, datos)', 'Consultor tecnológico']), ',')
+  assert.equal(guessDelimiter(['Técnico (desarrollo, redes)']), '')
+  assert.equal(guessDelimiter([]), '')
+})
+test('las columnas propias de Forms quedan fuera sin preguntar, salvo que coincidan con una pregunta', () => {
+  assert.deepEqual(suggestMapping([
+    {column_index:0,header:'Id',field_candidates:[]},
+    {column_index:1,header:'Hora de finalización',field_candidates:[]},
+    {column_index:2,header:'Puntos: Género:',field_candidates:[]},
+    {column_index:3,header:'Comentarios: Edad que tiene actualmente:',field_candidates:[]},
+    {column_index:4,header:'Correo electrónico',field_candidates:['E00']},
+    {column_index:5,header:'Año de egreso aproximado',field_candidates:[]},
+  ]), {0:'ignore',1:'ignore',2:'ignore',3:'ignore',4:'E00'})
 })
 test('los temas respetan los significados del catálogo y no crean filtros', () => {
   assert.equal(topicFor('T08'), 'education')
@@ -67,6 +83,14 @@ test('T12 admite de 0 a 50 años y T21 es obligatoria para quien trabaja en una 
   assert.equal(isCaptureFieldRequired('T21', { T14: 'organizacion' }), true)
   assert.equal(isCaptureFieldRequired('T21', { T14: 'sin_trabajo' }), false)
   assert.equal(isCaptureFieldRequired('X01', {}, ['X01']), true)
+  assert.equal(isCaptureFieldRequired('X04', { T14: 'organizacion' }), false)
+})
+test('el trabajo actual se pregunta a quien trabaja en una organización y las razones a quien no trabaja', () => {
+  const fields = ['T14', 'T36', 'T47', 'T48', 'T49', 'X03', 'X04'].map((id) => ({ id }))
+  const org = captureAnswers(fields, { T14: 'organizacion', T36: 'banca', T47: 'mas_de_bs_10_000', T48: 'otro', T49: true, X03: 'empleado', X04: 'salud' })
+  assert.deepEqual([org.T36, org.T47, org.T48, org.T49, org.X03, org.X04], ['banca', 'mas_de_bs_10_000', null, null, null, null])
+  const none = captureAnswers(fields, { T14: 'sin_trabajo', T36: 'banca', T48: 'otro', T49: false })
+  assert.deepEqual([none.T36, none.T48, none.T49], [null, 'otro', false])
 })
 
 test('T20 se oculta y se envía vacía si la persona no trabaja', () => {
