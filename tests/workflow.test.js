@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { suggestMapping, simpleReviewColumns, topicFor, populationFilter } from '../src/utils/workflow.js'
+import { suggestMapping, similarField, topicFor, populationFilter } from '../src/utils/workflow.js'
 import { clearInvitationFragment, captureSteps, captureAnswers } from '../src/utils/survey.js'
 
 test('retirar el token de invitación conserva la entrada del enrutador y la consulta pública', () => {
@@ -12,16 +12,6 @@ test('retirar el token de invitación conserva la entrada del enrutador y la con
   })
   assert.deepEqual(calls, [[routerState,'','/formulario?idioma=es']])
   assert.equal(calls[0][0], routerState)
-})
-
-test('revisión simple deja pendientes metadatos, múltiples y asignaciones duplicadas', () => {
-  const columns = Array.from({length:6}, (_,column_index) => ({column_index}))
-  const fields = [{id:'P01',type:'scale'}, {id:'E09',type:'multiselect'}, {id:'E02',type:'category'}]
-  assert.deepEqual(simpleReviewColumns(columns, fields, {1:'P01',2:'E09',3:'E02',4:'E02',5:'ignore'}), [
-    {column_index:0,role:'ignore'}, {column_index:1,role:'field',field_id:'P01'},
-    {column_index:2,role:'ignore'}, {column_index:3,role:'ignore'},
-    {column_index:4,role:'ignore'}, {column_index:5,role:'ignore'},
-  ])
 })
 
 test('el reconocimiento no adivina columnas ambiguas ni duplica preguntas', () => {
@@ -61,4 +51,10 @@ test('«Otro cargo» solo se pide y se envía cuando se marca Otros', () => {
   const con = captureAnswers(fields, { E09: ['otros_texto_de_otra_respuesta'], cargos_otro_texto: 'x' })
   assert.equal(sin.cargos_otro_texto, null)
   assert.equal(con.cargos_otro_texto, 'x')
+})
+
+test('sugiere la pregunta más parecida a un encabezado distinto', () => {
+  const fields = [{ id: 'T14', label: '¿Cuál de las siguientes afirmaciones describe su situación laboral actual?' }, { id: 'T01', label: 'Edad' }]
+  assert.equal(similarField('Situación laboral actual', fields)?.id, 'T14')
+  assert.equal(similarField('Marca temporal', fields), null)
 })

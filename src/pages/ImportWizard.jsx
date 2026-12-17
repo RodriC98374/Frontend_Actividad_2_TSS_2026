@@ -4,7 +4,7 @@ import { useAuth } from '@/context/auth.js'
 import useResource from '@/hooks/useResource.js'
 import { api } from '@/services/api.js'
 import { PageTitle, Resource, Select, Field, ActionForm, Empty, Table } from '@/components/ui.jsx'
-import { suggestMapping, simpleReviewColumns } from '@/utils/workflow.js'
+import { suggestMapping, similarField } from '@/utils/workflow.js'
 import { number } from '@/utils/format.js'
 import { ImportReview } from './Imports.jsx'
 
@@ -89,9 +89,8 @@ function Mapping({ item, sheet, survey, onSurveyChange, header, reload }) {
   const duplicates = mapped.filter(c => fields.find(f => f.id === mapping[c.column_index])?.type !== 'multiselect' && mapped.some(other => other.column_index !== c.column_index && mapping[other.column_index] === mapping[c.column_index]))
   const indexesFor = id => mapped.filter(c => mapping[c.column_index] === id)
   const missing = Object.values(choices).some(v => !v) || unresolved.some(c => !choices[c.column_index]) || multiple.some(f => indexesFor(f.id).length > 1 ? indexesFor(f.id).some(c => !options[c.column_index]) : !delimiters[f.id])
-  const simpleColumns = simpleReviewColumns(columns, fields, mapping)
-  const simpleCount = simpleColumns.filter(c => c.role === 'field').length
-  const pendingColumns = columns.filter(c => c.nonempty_count > 0 && simpleColumns.find(m => m.column_index === c.column_index)?.role === 'ignore')
+  const undecided = unresolved.filter(c => !choices[c.column_index])
+  const taken = new Set(Object.values(mapping))
   const review = async (columnMapping, rules) => {
     const saved = await api.put(`/imports/${item.id}/sheets/${sheet.id}`, {
       expected_configuration_revision:item.configuration_revision, selected:true,survey_type:survey,dictionary_version:item.dictionary_version,header_row:header,
@@ -104,12 +103,7 @@ function Mapping({ item, sheet, survey, onSurveyChange, header, reload }) {
   return <Resource resource={assessment}><Resource resource={catalog}><section className="panel padded">
     <h2>Esto encontramos en tu archivo</h2>
     {betterSurvey && <div className="notice"><p>El encabezado tiene más coincidencias con la encuesta de {betterSurvey.survey_type}. No asignes columnas a preguntas distintas solo para continuar.</p><button type="button" className="button" onClick={() => onSurveyChange(betterSurvey.survey_type)}>Revisar como {betterSurvey.survey_type}</button></div>}
-    <div className="stat-strip"><div><span>Preguntas reconocidas</span><strong>{Object.keys(proposed).length}</strong></div><div><span>Columnas por aclarar</span><strong>{unresolved.length}</strong></div><div><span>Filas a revisar</span><strong>{Math.max(0,lastRow-header)}</strong></div></div>
-    <div className="notice"><h3>Continúa con lo que ya está claro</h3><p>Podemos revisar {simpleCount} preguntas sin pedirte separadores ni asignaciones adicionales. Después verás cuántas respuestas válidas aportan y podrás confirmar su incorporación.</p>
-      {pendingColumns.length > 0 && <><p>Estas {pendingColumns.length} columnas quedarán fuera de esta incorporación:</p><ul>{pendingColumns.map(c => <li key={c.column_index}>{fields.find(f => f.id === mapping[c.column_index])?.label || c.header || `Columna ${c.column_index+1}`}</li>)}</ul><p>El original se conserva. Para incluirlas ahora, abre «Ajustar interpretación» antes de continuar.</p></>}
-    </div>
-    <ActionForm submit={`Continuar con ${simpleCount} preguntas reconocidas`} submitDisabled={!simpleCount || !!betterSurvey} onSubmit={() => review(simpleColumns, [])} />
-    <details className="guided-details" open={!simpleCount || undefined}><summary>Ajustar interpretación: incluir preguntas pendientes</summary>
+    <div className="stat-strip"><div><span>Preguntas reconocidas</span><strong>{Object.keys(proposed).length}</strong></div><div><span>Columnas por decidir</span><strong>{undecided.length}</strong></div><div><span>Filas a revisar</span><strong>{Math.max(0,lastRow-header)}</strong></div></div>
     <details className="guided-details"><summary>Ver preguntas reconocidas y ejemplos</summary><Table headers={['Columna del Excel','Interpretación']}>{columns.filter(c => proposed[c.column_index]).map(c => <tr key={c.column_index}><td>{c.header}<small className="cell-sub">{(c.sample_values || []).map(String).join(' · ')}</small></td><td>{mapping[c.column_index] === 'ignore' ? 'No analizar' : fields.find(f => f.id === mapping[c.column_index])?.label}<button className="button small" onClick={() => setCorrecting(c.column_index)}>Corregir significado</button></td></tr>)}</Table></details>
     <ActionForm submit="Revisar respuestas del archivo" submitDisabled={missing || !mapped.length || !!duplicates.length} onSubmit={async () => {
       await review(
@@ -119,9 +113,9 @@ function Mapping({ item, sheet, survey, onSurveyChange, header, reload }) {
           : {field_id:f.id,representation:'delimited_cell',column_index:indexesFor(f.id)[0].column_index,delimiter:delimiters[f.id]})
       )
     }}>
-      {(missing || !mapped.length || duplicates.length > 0) && <div className="notice" role="status"><strong>Para continuar:</strong><ul>{!mapped.length && <li>Identifica al menos una pregunta real del archivo.</li>}{unresolved.filter(c => !choices[c.column_index]).length > 0 && <li>Quedan {unresolved.filter(c => !choices[c.column_index]).length} columnas por aclarar. Puedes indicar «No analizar» si son metadatos o información fuera del cuestionario.</li>}{multiple.some(f => indexesFor(f.id).length > 1 ? indexesFor(f.id).some(c => !options[c.column_index]) : !delimiters[f.id]) && <li>Confirma cómo se interpretan las respuestas múltiples.</li>}{duplicates.length > 0 && <li>Resuelve las preguntas de respuesta única asignadas a varias columnas.</li>}</ul></div>}
-      {!!unresolved.length && <div className="notice">Aclara únicamente estas columnas. «No analizar» conserva el original y deja esa información fuera de las estadísticas.</div>}
-      {columns.filter(c => unresolved.includes(c) || c.column_index === correcting).map(c => <div key={c.column_index}><Select label={`Columna ${c.column_index+1}: ${c.header || 'sin encabezado'} (${c.nonempty_count} valores)`} value={mapping[c.column_index] || ''} onChange={e => setChoices({...choices,[c.column_index]:e.target.value})} options={[{value:'',label:'Indica qué significa'},{value:'ignore',label:'No analizar esta columna'},...fields.map(f => ({value:f.id,label:f.label}))]} /><small>Ejemplos del archivo: {(c.sample_values || []).map(String).join(' · ') || 'sin valores'}</small></div>)}
+      {(missing || !mapped.length || duplicates.length > 0) && <div className="notice" role="status"><strong>Para continuar:</strong><ul>{!mapped.length && <li>Identifica al menos una pregunta real del archivo.</li>}{unresolved.filter(c => !choices[c.column_index]).length > 0 && <li>Quedan columnas sin decidir: asígnalas a una pregunta o márcalas como «No analizar».</li>}{multiple.some(f => indexesFor(f.id).length > 1 ? indexesFor(f.id).some(c => !options[c.column_index]) : !delimiters[f.id]) && <li>Confirma cómo se interpretan las respuestas múltiples.</li>}{duplicates.length > 0 && <li>Resuelve las preguntas de respuesta única asignadas a varias columnas.</li>}</ul></div>}
+      {!!unresolved.length && <div className="notice"><p>Estas columnas no tienen el nombre exacto de una pregunta. Indica a cuál corresponde cada una, o «No analizar» si es un dato fuera del cuestionario (fecha de envío, número de fila…). El original se conserva igual.</p>{undecided.length > 0 && <button type="button" className="button small" onClick={() => setChoices({...choices,...Object.fromEntries(undecided.map(c => [c.column_index,'ignore']))})}>{undecided.length === 1 ? 'Marcar la columna restante' : `Marcar las ${undecided.length} columnas restantes`} como «No analizar»</button>}</div>}
+      {columns.filter(c => unresolved.includes(c) || c.column_index === correcting).map(c => <div key={c.column_index}><Select label={`Columna ${c.column_index+1}: ${c.header || 'sin encabezado'} (${c.nonempty_count} valores)`} value={mapping[c.column_index] || ''} onChange={e => setChoices({...choices,[c.column_index]:e.target.value})} options={[{value:'',label:'Indica qué significa'},{value:'ignore',label:'No analizar esta columna'},...fields.map(f => ({value:f.id,label:f.label}))]} /><small>Ejemplos del archivo: {(c.sample_values || []).map(String).join(' · ') || 'sin valores'}</small>{(() => { const hint = !mapping[c.column_index] && similarField(c.header, fields.filter(f => !taken.has(f.id))); return hint && <p className="muted">Parece ser «{hint.label}». <button type="button" className="button small" onClick={() => setChoices({...choices,[c.column_index]:hint.id})}>Usar esta pregunta</button></p> })()}</div>)}
       {multiple.map(f => indexesFor(f.id).length > 1 ? <section key={f.id}><h3>Una columna por opción: {f.label}</h3>{indexesFor(f.id).map(c => <Select key={c.column_index} label={`¿Qué opción representa «${c.header}»?`} value={options[c.column_index] || ''} onChange={e => setOptions({...options,[c.column_index]:e.target.value})} options={[{value:'',label:'Elige la opción'},...f.options.map(o => ({value:o.code,label:o.label}))]} />)}<label className="checkbox-row"><input type="checkbox" required />Confirmo que 1 / Sí marca selección y 0 / No / vacío indica que no se eligió. Otras marcas se mostrarán como observaciones.</label></section>
         : <div key={f.id}><Select label={`¿Cómo se separan las respuestas de «${f.label}»?`} value={delimiters[f.id] || ''} onChange={e => setDelimiters({...delimiters,[f.id]:e.target.value})} options={[{value:'',label:'Confirma el separador'},{value:';',label:'Punto y coma (;)'},{value:',',label:'Coma (,)'},{value:'|',label:'Barra (|)'},{value:'\n',label:'Salto de línea'}]} /><small>Ejemplos: {(indexesFor(f.id)[0].sample_values || []).map(String).join(' · ')}</small></div>)}
       {!!duplicates.length && <p className="notice">Varias columnas representan la misma pregunta de respuesta única. Aclara cuál debe analizarse. No las combinaremos automáticamente.</p>}
@@ -130,7 +124,6 @@ function Mapping({ item, sheet, survey, onSurveyChange, header, reload }) {
         <p>Los campos con unidad desconocida se conservan, pero no generan promedios. Las respuestas vacías no se convierten en «No».</p>
       </details>
     </ActionForm>
-    </details>
   </section></Resource></Resource>
 }
 

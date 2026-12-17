@@ -29,22 +29,6 @@ export function suggestMapping(columns) {
     .map(c => [c.column_index, c.field_candidates[0]]))
 }
 
-// A partial review must never guess delimiters or resolve competing meanings.
-export function simpleReviewColumns(columns, fields, mapping) {
-  const counts = new Map()
-  for (const c of columns) {
-    const id = mapping[c.column_index]
-    if (id && id !== 'ignore') counts.set(id, (counts.get(id) || 0) + 1)
-  }
-  return columns.map(c => {
-    const id = mapping[c.column_index]
-    const field = fields.find(f => f.id === id)
-    return field && field.type !== 'multiselect' && counts.get(id) === 1
-      ? {column_index:c.column_index, role:'field', field_id:id}
-      : {column_index:c.column_index, role:'ignore'}
-  })
-}
-
 export function populationFilter(field, value) {
   if (!field || value === '') return []
   if (field.type === 'number') {
@@ -53,4 +37,21 @@ export function populationFilter(field, value) {
     return [{ field_id: field.id, operator: 'between', value: [n, n] }]
   }
   return [{ field_id: field.id, operator: 'eq', value: field.type === 'boolean' ? value === 'true' : value }]
+}
+
+const words = text => String(text || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().split(/[^a-z0-9]+/).filter(w => w.length > 3)
+
+// Sugerencia para un encabezado que no coincide exactamente: la pregunta con más palabras en común.
+export function similarField(header, fields) {
+  const own = new Set(words(header))
+  if (!own.size) return null
+  let best = null
+  for (const field of fields) {
+    const theirs = [...new Set(words(field.label))]
+    if (!theirs.length) continue
+    const shared = theirs.filter(w => own.has(w)).length
+    const score = shared / Math.min(theirs.length, own.size)
+    if (shared >= 2 && score >= 0.5 && (!best || score > best.score)) best = {id:field.id, label:field.label, score}
+  }
+  return best
 }
