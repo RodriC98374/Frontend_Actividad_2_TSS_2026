@@ -1,5 +1,5 @@
 import { useUnsavedChanges } from '@/context/unsaved.js'
-import { Folder, FileUp, ChartColumn, Layers, ArrowRight, Plus, LogOut, Menu, Check, FileText, BookOpen, ClipboardList, Link, Download, Settings } from 'lucide-react'
+import { Folder, FileUp, ChartColumn, Layers, ArrowRight, Plus, LogOut, Menu, Check, FileText, BookOpen, ClipboardList, Link, Download, Settings, PanelLeftClose, PanelLeftOpen } from 'lucide-react'
 import { useEffect, useId, useRef, useState } from 'react'
 
 import { label, number } from '@/utils/format.js'
@@ -208,6 +208,7 @@ const icons = {
   arrow: ArrowRight, plus: Plus, logout: LogOut, menu: Menu,
   check: Check, file: FileText, help: BookOpen, responses: ClipboardList,
   invitation: Link, download: Download, settings: Settings,
+  collapse: PanelLeftClose, expand: PanelLeftOpen,
 }
 
 // Decorative icons accompany text. Icon-only buttons must provide their own label.
