@@ -12,30 +12,32 @@ export default function Login() {
   if (loading) return <Loading />
   if (user) return <Navigate to={target} replace />
   return (
-    <main className="login-c">
-      <section className="login-c-intro">
-        <div className="login-c-logos">
+    <main className="login-shell">
+      <section className="login-story">
+        <div className="login-logos">
           <img src="/brand/umss.png" alt="Universidad Mayor de San Simón" />
           <img src="/brand/ingenieria-sistemas.png" alt="Carrera de Ingeniería de Sistemas" />
         </div>
-        <div className="login-c-text">
-          <h1>Seguimiento a titulados y empleadores</h1>
-          <p>Encuestas de la carrera, limpias y reunidas como evidencia para la autoevaluación ARCUSUR.</p>
-          <ul>
-            <li><strong>Dos fuentes</strong> Archivos de Excel o PDF y formulario en línea.</li>
-            <li><strong>Datos revisados</strong> Cada respuesta asignada y sin duplicados.</li>
-            <li><strong>Evidencia</strong> Resultados e indicadores para el comité.</li>
-          </ul>
+        <div>
+          <h1>
+            De las respuestas <br />a la evidencia.
+          </h1>
+          <p>Encuestas a titulados y empleadores, revisadas y listas para la acreditación.</p>
+          <ol className="login-journey" aria-label="Flujo de trabajo">
+            <li><span>01</span><strong>Reúne las respuestas</strong></li>
+            <li><span>02</span><strong>Revisa con criterio</strong></li>
+            <li><span>03</span><strong>Convierte datos en evidencia</strong></li>
+          </ol>
         </div>
-        <p className="login-c-foot">Universidad Mayor de San Simón · Facultad de Ciencias y Tecnología</p>
+        <small>Universidad Mayor de San Simón · Facultad de Ciencias y Tecnología</small>
       </section>
-      <section className="login-c-side">
-        <div className="login-c-card">
-          <div className="login-c-brand">
-            <img src="/brand/acredi.png" alt="" width="48" height="48" />
+      <section className="login-panel">
+        <div className="login-form">
+          <div className="login-card-brand">
+            <img src="/brand/acredi.png" alt="" width="44" height="44" />
             <div>
               <strong>ACREDI</strong>
-              <span>Acceso para el comité y la carrera</span>
+              <span>Seguimiento académico</span>
             </div>
           </div>
           <h2>Iniciar sesión</h2>
@@ -46,7 +48,7 @@ export default function Login() {
           )}
           <ActionForm
             protectChanges={false}
-            submit="Ingresar"
+            submit="Iniciar sesión"
             onSubmit={async (form) => {
               await login(form.get('email').trim(), form.get('password'))
               navigate(target, { replace: true })
@@ -67,10 +69,7 @@ export default function Login() {
               </div>}
             </Field>
           </ActionForm>
-          <p className="login-c-help">
-            Si necesitas una cuenta o recuperar el acceso, comunícate con quien administra el sistema.
-            Cierra sesión al terminar si usas un equipo compartido.
-          </p>
+          <p className="session-note">¿Sin acceso? Comunícate con quien administra el sistema.</p>
         </div>
       </section>
     </main>
