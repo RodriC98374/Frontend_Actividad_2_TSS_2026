@@ -13,8 +13,29 @@ export default function Login() {
   if (user) return <Navigate to={target} replace />
   return (
     <main className="login-b">
-      {/* La foto del campus se coloca como fondo de este bloque cuando la carrera la entregue. */}
-      <section className="login-b-photo" aria-label="Carrera de Ingeniería de Sistemas">
+      <section className="login-b-photo">
+        <div className="login-b-logos-tile">
+          <img src="/brand/umss.webp" alt="Universidad Mayor de San Simón" />
+          <img src="/brand/ingenieria-sistemas.png" alt="Carrera de Ingeniería de Sistemas" />
+        </div>
+        <div className="login-b-intro">
+          <h2>Seguimiento a titulados y empleadores</h2>
+          <p>Las encuestas de la carrera, limpias y reunidas como evidencia para la autoevaluación ARCUSUR.</p>
+        </div>
+        {/* Vista ilustrativa del sistema: muestra qué produce, sin cifras reales. */}
+        <figure className="login-b-preview" aria-hidden="true">
+          <div className="pv-card pv-back">
+            <span className="pv-title">Indicadores ARCUSUR</span>
+            {[['I3.3', 'Con datos', 'ok'], ['I3.4', 'Con datos', 'ok'], ['I3.11', 'Parcial', 'mid'], ['I3.13', 'Con datos', 'ok']].map(([code, state, tone]) => (
+              <div className="pv-row" key={code}><b>{code}</b><i /><em className={tone}>{state}</em></div>
+            ))}
+          </div>
+          <div className="pv-card pv-front">
+            <span className="pv-title">Situación laboral</span>
+            {[78, 62, 41, 24].map((w) => <div className="pv-bar" key={w}><i style={{ width: `${w}%` }} /></div>)}
+            <div className="pv-stack"><i style={{ flexBasis: '22%' }} /><i style={{ flexBasis: '38%' }} /><i style={{ flexBasis: '25%' }} /><i style={{ flexBasis: '15%' }} /></div>
+          </div>
+        </figure>
         <div className="login-b-caption">
           <span>Universidad Mayor de San Simón · Facultad de Ciencias y Tecnología</span>
           <strong>Carrera de Ingeniería de Sistemas</strong>
@@ -62,10 +83,6 @@ export default function Login() {
             Si necesitas una cuenta o recuperar el acceso, comunícate con quien administra el sistema.
             Cierra sesión al terminar si usas un equipo compartido.
           </p>
-          <div className="login-b-logos" aria-label="Instituciones">
-            <img src="/brand/umss.webp" alt="Universidad Mayor de San Simón" height="88" />
-            <img src="/brand/ingenieria-sistemas.png" alt="Carrera de Ingeniería de Sistemas" height="88" />
-          </div>
         </div>
       </section>
     </main>

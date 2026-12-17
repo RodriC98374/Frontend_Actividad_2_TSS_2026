@@ -45,7 +45,8 @@ export default function Layout() {
           Menú
         </button>
         <div className="app-header-user">
-          <span>{user.name} · {role}</span>
+          <span className="who"><strong>{user.name}</strong><small>{role}</small></span>
+          <span className="initial" aria-hidden="true">{user.name?.[0] || 'A'}</span>
           <button onClick={leave} disabled={leaving}>
             {leaving ? 'Cerrando…' : 'Cerrar sesión'}
           </button>
@@ -54,10 +55,14 @@ export default function Layout() {
       <div className="app-frame">
         <nav id="navigation" className={`side-nav ${menu ? 'is-open' : ''}`} aria-label="Navegación principal" onClick={() => setMenu(false)}>
           <p>Trabajo</p>
-          <NavLink to="/estudios">Estudios</NavLink>
-          <NavLink to="/importaciones">Archivos importados</NavLink>
+          <NavLink to="/estudios"><Icon name="studies" />Estudios</NavLink>
+          <NavLink to="/importaciones"><Icon name="upload" />Archivos importados</NavLink>
           <p>Ayuda</p>
-          <NavLink to="/ayuda">Guía del flujo</NavLink>
+          <NavLink to="/ayuda"><Icon name="help" />Guía del flujo</NavLink>
+          <div className="side-nav-foot">
+            <img src="/brand/ingenieria-sistemas.png" alt="Carrera de Ingeniería de Sistemas" />
+            Universidad Mayor de San Simón
+          </div>
         </nav>
         <main id="contenido" className="sheet">
           <ErrorNotice error={error} />
