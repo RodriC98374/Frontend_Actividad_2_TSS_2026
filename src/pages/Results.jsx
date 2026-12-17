@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Link, useOutletContext, useSearchParams } from 'react-router-dom'
 import useResource from '@/hooks/useResource.js'
 import { api } from '@/services/api.js'
-import { ActionForm, PageTitle, Resource, Select, Field, Empty } from '@/components/ui.jsx'
-import { resultsCsv, downloadCsv } from '@/utils/exportAll.js'
+import { ActionForm, PageTitle, Resource, Select, Field, Empty, Table } from '@/components/ui.jsx'
+import { resultsCsv, downloadCsv, completeness, completenessCsv } from '@/utils/exportAll.js'
 import { number, label, plural } from '@/utils/format.js'
 import { topics, topicFor, populationFilter } from '@/utils/workflow.js'
 import VisualSummary from '@/components/VisualSummary.jsx'
@@ -60,6 +60,7 @@ export default function Results() {
     <Resource resource={summary}>
       {data && <>
         <p className="results-base" aria-live="polite"><strong>{number(data.filtered_responses)} {plural(data.filtered_responses, 'participante', 'participantes')}</strong> en la selección, de {number(data.total_responses)} incorporados{origin && ` (${origin === 'import' ? 'solo archivos' : 'solo formulario'})`}. Cada gráfico indica su base.{metrics.map(m => <span key={m.id}> {m.title}: <strong>{number(m.percentage)} %</strong> ({number(m.count)} de {number(m.base)}).</span>)}</p>
+        {data.total_responses > 0 && <Completeness survey={survey} results={data.results} />}
         {data.total_responses > 0 && <div className="results-mode" role="group" aria-label="Tipo de análisis">
           <button type="button" className="button" aria-pressed={!comparing} onClick={() => setComparing(false)}>Una pregunta a la vez</button>
           <button type="button" className="button" aria-pressed={comparing} onClick={() => setComparing(true)}>Cruzar dos preguntas</button>
@@ -74,6 +75,20 @@ export default function Results() {
     </Resource>
 
   </>
+}
+
+function Completeness({ survey, results }) {
+  const rows = completeness(results)
+  const titles = Object.fromEntries(results.map(r => [r.field.id, shortTitle(r.field)]))
+  const low = rows.filter(r => r.percentage !== null && r.percentage < 80).length
+  return <details className="guided-details completeness">
+    <summary>Completitud por pregunta {low ? `(${low} ${plural(low, 'pregunta', 'preguntas')} bajo 80 %)` : '(todas sobre 80 %)'}</summary>
+    <p className="panel-note">Respuestas válidas sobre las personas a quienes correspondía responder. No se cuentan quienes saltaron la pregunta por la lógica del cuestionario.</p>
+    <Table headers={['Pregunta', {label:'Válidas',className:'numeric'}, {label:'Sin respuesta',className:'numeric'}, {label:'Inválidas',className:'numeric'}, {label:'Saltadas',className:'numeric'}, {label:'Completitud',className:'numeric'}]}>
+      {rows.map(r => <tr key={r.id}><td title={r.label}><strong>{r.id}</strong> · {titles[r.id]}</td><td className="numeric">{number(r.valid)}</td><td className="numeric">{number(r.blank)}</td><td className="numeric">{number(r.invalid)}</td><td className="numeric">{number(r.skipped)}</td><td className="numeric">{r.percentage === null ? '—' : `${number(r.percentage)} %`}</td></tr>)}
+    </Table>
+    <button type="button" className="button" onClick={() => downloadCsv(completenessCsv(survey, rows), `completitud-${survey}.csv`)}>Descargar completitud</button>
+  </details>
 }
 
 export function ResultCard({ entry, datasetId, survey, filters }) {
