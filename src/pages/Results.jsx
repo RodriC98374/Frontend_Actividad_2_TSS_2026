@@ -19,7 +19,10 @@ export default function Results() {
   const [topic, setTopic] = useState('all')
   const [population, setPopulation] = useState('')
   const [value, setValue] = useState('')
-  const [filters, setFilters] = useState([])
+  const [fieldFilters, setFilters] = useState([])
+  const [origin, setOrigin] = useState('')
+  // El origen viaja como un filtro más: así se aplica a gráficos, cruces y descargas.
+  const filters = [...(origin ? [{field_id:'origen', operator:'eq', value:origin}] : []), ...fieldFilters]
   const [comparing, setComparing] = useState(false)
   const [comparison, setComparison] = useState(null)
   const [currentYear] = useState(() => new Date().getFullYear())
@@ -37,11 +40,12 @@ export default function Results() {
     <section className="panel padded">
       <div className="form-grid">
         <Select label="Encuesta" value={survey} onChange={e => { setSurvey(e.target.value); setTopic('all'); setFilters([]); setPopulation(''); setValue('') }} options={[{value:'titulados',label:'Titulados'},{value:'empleadores',label:'Empleadores'}]} />
+        <Select label="Origen de las respuestas" value={origin} onChange={e => setOrigin(e.target.value)} options={[{value:'',label:'Archivos y formulario'},{value:'import',label:'Solo archivos importados'},{value:'direct',label:'Solo formulario directo'}]} />
 
       </div>
       <nav className="results-tabs" aria-label="Temas de resultados">{Object.entries(topics).filter(([id]) => id === 'all' || availableTopics.has(id)).map(([id,title]) => <button type="button" key={id} className={topic === id ? 'active' : ''} aria-pressed={topic === id} onClick={() => setTopic(id)}>{id === 'all' ? 'Resumen' : title}</button>)}</nav>
       <details className="guided-details">
-        <summary>Filtrar participantes {filters.length ? '(selección aplicada)' : '(todas las respuestas)'}</summary>
+        <summary>Filtrar participantes {fieldFilters.length ? '(selección aplicada)' : '(todas las respuestas)'}</summary>
         <ActionForm submit="Aplicar selección" protectChanges={false} onSubmit={async () => setFilters(populationFilter(selected, value))}>
           <div className="form-grid">
             <Select label="Limitar por información" value={population} onChange={e => {setPopulation(e.target.value); setValue('')}} options={[{value:'',label:'Todas las respuestas'}, ...populationFields.map(f => ({value:f.id,label:f.label}))]} />
@@ -51,11 +55,11 @@ export default function Results() {
           </div>
         </ActionForm>
       </details>
-      {filters.length > 0 && <div className="notice">Selección aplicada: {fields.find(f => f.id === filters[0].field_id)?.label} · {Array.isArray(filters[0].value) ? filters[0].value[0] : fields.find(f => f.id === filters[0].field_id)?.options.find(o => o.code === filters[0].value)?.label || String(filters[0].value)} <button className="button small" onClick={() => {setFilters([]);setPopulation('');setValue('')}}>Ver todas las respuestas</button></div>}
+      {fieldFilters.length > 0 && <div className="notice">Selección aplicada: {fields.find(f => f.id === fieldFilters[0].field_id)?.label} · {Array.isArray(fieldFilters[0].value) ? fieldFilters[0].value[0] : fields.find(f => f.id === fieldFilters[0].field_id)?.options.find(o => o.code === fieldFilters[0].value)?.label || String(fieldFilters[0].value)} <button className="button small" onClick={() => {setFilters([]);setPopulation('');setValue('')}}>Ver todas las respuestas</button></div>}
     </section>
     <Resource resource={summary}>
       {data && <>
-        <div className="stat-strip" aria-live="polite"><div><span>Participantes seleccionados</span><strong>{number(data.filtered_responses)}</strong><small>de {number(data.total_responses)} incorporados</small></div>{metrics.map(m => <div key={m.id}><span>{m.title}</span><strong>{number(m.percentage)} %</strong><small>{number(m.count)} de {number(m.base)} respuestas válidas</small></div>)}</div>
+        <div className="stat-strip" aria-live="polite"><div><span>Participantes seleccionados</span><strong>{number(data.filtered_responses)}</strong><small>de {number(data.total_responses)} incorporados{origin && ` · ${origin === 'import' ? 'solo archivos' : 'solo formulario'}`}</small></div>{metrics.map(m => <div key={m.id}><span>{m.title}</span><strong>{number(m.percentage)} %</strong><small>{number(m.count)} de {number(m.base)} respuestas válidas</small></div>)}</div>
         {data.total_responses > 0 && <div className="results-mode" role="group" aria-label="Tipo de análisis">
           <button type="button" className="button" aria-pressed={!comparing} onClick={() => setComparing(false)}>Una pregunta a la vez</button>
           <button type="button" className="button" aria-pressed={comparing} onClick={() => setComparing(true)}>Cruzar dos preguntas</button>
