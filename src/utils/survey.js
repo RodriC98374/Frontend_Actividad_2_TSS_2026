@@ -12,6 +12,7 @@ export function displayValue(value, field) {
   if (typeof value === 'boolean') return value ? 'Sí' : 'No'
   if (Array.isArray(value))
     return value.map((v) => displayValue(v, field)).join(', ')
+  if (field?.type === 'number' && field?.unit) return `${value} ${field.unit}`
   return field?.options?.find((o) => o.code === value)?.label || String(value)
 }
 export function buildMapping(columns, mapping, firstColumn, lastColumn) {

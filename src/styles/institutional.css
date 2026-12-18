@@ -467,3 +467,16 @@ td .button { white-space: nowrap; }
   .main-content, main { padding: 0 !important; }
 }
 .duration-input { display: flex; gap: 8px; } .duration-input input { max-width: 140px; }
+/* Celular: pestañas en una fila que se desliza, cifras de dos en dos y botón de salir en una línea. */
+@media (max-width: 640px) {
+  .tabs { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tabs a { flex: none; white-space: nowrap; }
+  .panel-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .panel-tile { padding: 10px 12px; }
+  .panel-tile > strong { font-size: 26px; }
+  .panel-tile-label { min-height: 0; font-size: var(--text-caption); }
+  .app-header-user button { white-space: nowrap; }
+  .panel-charts { grid-template-columns: 1fr; }
+  .panel-chart.wide { grid-column: auto; }
+}

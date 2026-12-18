@@ -158,8 +158,8 @@ export default function Capture() {
           />
           {schema.provisional && (
             <div className="notice">
-              Instrumento académico provisional. Los campos con * son
-              obligatorios. Puedes dejar las demás preguntas sin respuesta.
+              Los campos con * son obligatorios. Puedes dejar las demás
+              preguntas sin respuesta.
             </div>
           )}
           <ol className="capture-steps">

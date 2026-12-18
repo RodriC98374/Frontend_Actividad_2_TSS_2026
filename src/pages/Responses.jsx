@@ -18,6 +18,14 @@ import { date, label } from '@/utils/format.js'
 import { Filters, ValueInput } from '@/components/SurveyControls.jsx'
 import { displayValue, editableStates } from '@/utils/survey.js'
 
+// Por qué una respuesta no cuenta aunque tenga estado «No corresponde».
+function answerNote(a) {
+  const rules = a.provenance?.rule_codes || []
+  if (rules.includes('unit_unknown')) return 'Número sin unidad (meses o años)'
+  if ((a.provenance?.rule_codes || []).some((r) => String(r).startsWith('pdf'))) return 'Texto ilegible en el PDF'
+  return 'Saltada por la lógica del cuestionario'
+}
+
 export default function Responses() {
   const { dataset } = useOutletContext()
   const [survey, setSurvey] = useState('titulados')
@@ -180,11 +188,12 @@ export function ResponseDetail() {
                         </td>
                         <td>
                           {f?.type === 'contact'
-                            ? 'Contacto separado'
+                            ? a.state === 'respondida' ? 'Guardado aparte (ver Contactos)' : '—'
                             : displayValue(a.value, f)}
                         </td>
                         <td>
                           <Status value={a.state} />
+                          {a.state === 'indeterminada' && <small className="cell-sub">{answerNote(a)}</small>}
                         </td>
                       </tr>
                     )

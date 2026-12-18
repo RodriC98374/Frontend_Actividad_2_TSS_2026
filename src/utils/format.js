@@ -19,7 +19,7 @@ const states = {
   respondida: 'Respondida',
   sin_respuesta: 'Sin respuesta',
   no_aplica: 'No aplica',
-  indeterminada: 'Indeterminada',
+  indeterminada: 'No corresponde',
   invalida: 'Inválida',
   no_disponible: 'No disponible',
   import: 'Archivo',

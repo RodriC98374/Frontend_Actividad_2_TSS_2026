@@ -25,6 +25,7 @@ import {
 } from '@/components/ui.jsx'
 import { number, date, surveyLabels, issueLabel } from '@/utils/format.js'
 import { buildMapping, displayValue } from '@/utils/survey.js'
+import { shortTitle } from '@/utils/dashboard.js'
 export { default as ImportDetail } from './ImportWizard.jsx'
 
 export default function Imports() {
@@ -864,6 +865,10 @@ export function ImportReview({ item, editable, onSaved }) {
   const [filters, setFilters] = useState({})
   const run = item.latest_validation_run_id
   const query = { validation_run_id: run, ...filters, page, per_page: 15 }
+  // Nombre corto de cada pregunta para que las observaciones no muestren solo códigos (T12, T21…).
+  const reviewSheet = item.sheets?.find((s) => s.selected)
+  const catalog = useResource(reviewSheet?.survey_type ? '/catalog' : null, { survey_type: reviewSheet?.survey_type, dictionary_version: item.dictionary_version })
+  const fieldLabels = Object.fromEntries((catalog.data?.data.fields || []).map((f) => [f.id, f.label]))
   const summary = useResource(
     run ? `/imports/${item.id}/review-summary` : null,
     query,
@@ -1015,7 +1020,7 @@ export function ImportReview({ item, editable, onSaved }) {
                   {summary.data?.data.map((group, index) => (
                     <tr key={index}>
                       <td>{issueLabel(group.code)}</td>
-                      <td>{group.field_id || '—'}</td>
+                      <td>{group.field_id ? <><strong>{group.field_id}</strong> · {shortTitle({ id: group.field_id, label: fieldLabels[group.field_id] || group.field_id })}</> : '—'}</td>
                       <td>
                         <Status value={group.severity} />
                       </td>

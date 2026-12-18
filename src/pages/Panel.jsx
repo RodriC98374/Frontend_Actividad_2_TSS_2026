@@ -27,10 +27,10 @@ function Tile({ tile, datasetId }) {
         <small>{number(value.count)} de {number(value.base)} {plural(value.base, 'persona', 'personas')}</small>
         {value.aside && <small>{value.aside.label}: <b>{number(value.aside.count)}</b></small>}
       </> : <strong className="muted">—</strong>}
-      <span className={`panel-tile-state compliance-${tile.compliance}`}>
+      {!value ? <span className="panel-tile-state compliance-sin_medida">Sin respuestas todavía</span> : <span className={`panel-tile-state compliance-${tile.compliance}`}>
         {tile.compliance === 'cumple' ? '✓ ' : tile.compliance === 'no_cumple' ? '✕ ' : ''}
         {complianceStates[tile.compliance]}{target !== null && ` · meta ${number(target)} %`}
-      </span>
+      </span>}
     </Link>
   )
 }

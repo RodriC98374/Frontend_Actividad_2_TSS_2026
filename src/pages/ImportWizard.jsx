@@ -12,8 +12,9 @@ export default function ImportWizard() {
   const { importId } = useParams()
   const resource = useResource(`/imports/${importId}`)
   const item = resource.data?.data
+  const study = useResource(item ? `/datasets/${item.dataset_id}` : null)
   return <Resource resource={resource}>{item && <>
-    <div className="breadcrumb"><Link to="/importaciones">Mis archivos</Link><span>/</span><Link to={`/estudios/${item.dataset_id}`}>Abrir estudio</Link></div>
+    <div className="breadcrumb"><Link to="/importaciones">Mis archivos</Link><span>/</span><Link to={`/estudios/${item.dataset_id}`}>{study.data?.data.name || 'Estudio'}</Link></div>
     <PageTitle title={item.original_name} description="Revisa lo reconocido y confirma para ver tus resultados." />
     <ol className="workflow-steps" aria-label="Recorrido"><li>1. Archivo cargado</li><li aria-current={item.status !== 'committed' && !item.latest_validation_run_id ? 'step' : undefined}>2. Asignar columnas</li><li aria-current={item.status !== 'committed' && item.latest_validation_run_id ? 'step' : undefined}>3. Asignar respuestas</li><li aria-current={item.status === 'committed' ? 'step' : undefined}>4. Incorporar y ver resultados</li></ol>
     {item.status !== 'committed' && item.duplicate_import_ids?.length > 0 && <div className="notice">Este archivo coincide con otra carga. Puedes abrirla para revisar su estado antes de volver a incorporar: {item.duplicate_import_ids.map((id,n) => <Link key={id} className="button small" to={`/importaciones/${id}`}>Abrir carga {n+1}</Link>)}</div>}

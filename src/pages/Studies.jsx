@@ -413,8 +413,8 @@ export function Invitations() {
             su máximo. Guárdalo ahora: se muestra una sola vez.
           </p>
           <p className="muted">
-            El formulario adicional es provisional y solicita consentimiento
-            antes del envío.
+            El formulario pide consentimiento informado antes de la primera
+            pregunta.
           </p>
         </div>
         <section className="panel padded">
