@@ -98,3 +98,17 @@ test('T20 se oculta y se envía vacía si la persona no trabaja', () => {
   assert.equal(captureAnswers(fields, { T14: 'sin_trabajo', T20: true }).T20, null)
   assert.equal(captureAnswers(fields, { T14: 'organizacion', T20: true }).T20, true)
 })
+
+test('el posgrado futuro (X05, X07) va después de T10 y solo se pregunta a quien quiere hacer un posgrado', () => {
+  const ids = ['T01', 'T08', 'T09', 'T10', 'T11', 'T31', 'X01', 'X02', 'X05', 'X06', 'X07']
+  const steps = captureSteps('titulados', ids.map((id) => ({ id })))
+  assert.deepEqual(steps[0].fields.map((f) => f.id), ['X01', 'X02'])
+  assert.deepEqual(steps[1].fields.map((f) => f.id), ['T01', 'T08', 'T09', 'T10', 'X05', 'X06', 'X07', 'T11'])
+  const fields = ['T08', 'T09', 'X05', 'X06', 'X07'].map((id) => ({ id }))
+  const no = captureAnswers(fields, { T08: false, X05: 'maestria', X07: ['beca'] })
+  assert.deepEqual([no.X05, no.X07], [null, null])
+  const yes = captureAnswers(fields, { T08: true, T09: 'ia', X05: 'maestria', X06: 'ia', X07: ['beca'] })
+  // X06 repetía T09: se pregunta una sola vez.
+  assert.deepEqual([yes.T09, yes.X05, yes.X06, yes.X07], ['ia', 'maestria', null, ['beca']])
+  assert.equal(isCaptureFieldRequired('X05', { T08: false }, ['X01']), false)
+})

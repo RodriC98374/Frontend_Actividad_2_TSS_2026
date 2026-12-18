@@ -55,6 +55,9 @@ export function isCaptureFieldVisible(id, answers) {
     T07: 'T03',
     T09: 'T08',
     T10: 'T08',
+    // Nivel y financiamiento del posgrado futuro: solo para quien quiere hacer un posgrado.
+    X05: 'T08',
+    X07: 'T08',
     T32: 'T31',
     T33: 'T31',
     T34: 'T31',
@@ -68,8 +71,9 @@ export function isCaptureFieldVisible(id, answers) {
   )
     return false
   if (id === 'T20' && !workers.includes(answers.T14)) return false
-  // X03 repetía la situación laboral (T14) y X04 el rubro (T36): se pregunta una sola vez, con la pregunta original.
-  if (id === 'X03' || id === 'X04') return false
+  // X03 repetía la situación laboral (T14), X04 el rubro (T36) y X06 el área de posgrado de interés (T09):
+  // se pregunta una sola vez, con la pregunta original.
+  if (id === 'X03' || id === 'X04' || id === 'X06') return false
   if (currentJob.includes(id) && answers.T14 !== 'organizacion') return false
   if (notWorking.includes(id) && answers.T14 !== 'sin_trabajo') return false
   return true
@@ -91,10 +95,12 @@ export function captureAnswers(fields, values) {
 }
 const byPrefix = (...prefixes) => (f) => prefixes.some((p) => f.id.startsWith(p))
 const contactIds = ['T31', 'T32', 'T33', 'T34']
+// El posgrado futuro va junto a las demás preguntas de posgrado, después de «¿estaría interesado?» (T08).
+const futurePostgraduate = ['X05', 'X06', 'X07']
 const captureStepsBySurvey = {
   titulados: [
-    ['Trayectoria académica', byPrefix('X')],
-    ['Encuesta de titulados', (f) => f.id.startsWith('T') && !contactIds.includes(f.id)],
+    ['Trayectoria académica', (f) => f.id.startsWith('X') && !futurePostgraduate.includes(f.id)],
+    ['Encuesta de titulados', (f) => (f.id.startsWith('T') && !contactIds.includes(f.id)) || futurePostgraduate.includes(f.id)],
     ['Contacto y confirmación', (f) => contactIds.includes(f.id)],
   ],
   empleadores: [
@@ -105,8 +111,17 @@ const captureStepsBySurvey = {
 }
 export function captureSteps(surveyType, fields) {
   return (captureStepsBySurvey[surveyType] || captureStepsBySurvey.titulados).map(
-    ([title, belongs]) => ({ title, fields: fields.filter(belongs) }),
+    ([title, belongs]) => ({ title, fields: placeAfter(fields.filter(belongs), futurePostgraduate, 'T10') }),
   )
+}
+// Mueve las preguntas indicadas justo después de `anchor`, conservando el orden del catálogo.
+function placeAfter(list, ids, anchor) {
+  const at = list.findIndex((f) => f.id === anchor)
+  if (at < 0) return list
+  const moved = list.filter((f) => ids.includes(f.id))
+  const rest = list.filter((f) => !ids.includes(f.id))
+  rest.splice(rest.findIndex((f) => f.id === anchor) + 1, 0, ...moved)
+  return rest
 }
 // Preserve the router's history entry while removing the private invitation fragment.
 export function clearInvitationFragment(browserWindow = window) {
