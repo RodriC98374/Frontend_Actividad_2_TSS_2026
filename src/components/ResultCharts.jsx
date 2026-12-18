@@ -52,7 +52,7 @@ function DistributionShape({data, items, type, id, title}) {
   // El color sigue a la opción (su lugar en el cuestionario), no a su posición después de ordenar.
   const color = o => chartColor(o.code, data.items.indexOf(o))
   const ink = o => chartInk(o.code, data.items.indexOf(o))
-  if (type === 'diverging' && agreementSides(data.items)) return <AgreementBar items={data.items} base={data.denominator} label={title} />
+  if (type === 'diverging' && agreementSides(data.items)) return <div className="agreement-chart"><AgreementBar items={data.items} base={data.denominator} label={title} /></div>
   if (type === 'stacked' && !data.multiple_selection) {
     return <div className="single-stack"><div className="stacked-track" role="img" aria-label={`${title}: ${items.map(o => `${optionLabel(o)} ${roundPct(o.percentage)}`).join(', ')}`}>{items.map(o => <span key={o.code} style={{flexBasis:`${100*o.count/data.denominator}%`,background:color(o),color:ink(o)}} title={`${o.label}: ${o.count} (${number(o.percentage)} %)`}>{o.percentage >= 7 ? number(o.count) : ''}</span>)}</div>
       <ul className="chart-legend">{items.map(o => <li key={o.code}><span className="chart-dot" style={{background:color(o)}} /><span>{optionLabel(o)}<strong>{number(o.count)} · {roundPct(o.percentage)}</strong></span></li>)}</ul></div>

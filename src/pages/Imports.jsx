@@ -70,7 +70,7 @@ export default function Imports() {
                     </small>
                   </td>
                   <td>
-                    <Status value={item.status} />
+                    <Status value={item.replaced_by_import_id ? 'replaced' : item.status} />
                   </td>
                   <td className="numeric">{number(item.counts?.read_rows)}</td>
                   <td>{date(item.created_at)}</td>
@@ -238,7 +238,7 @@ export function LegacyImportDetail() {
             }
           />
           <div className="import-status">
-            <Status value={item.status} />
+            <Status value={item.replaced_by_import_id ? 'replaced' : item.status} />
             <span>{number(item.sheets.length)} hojas</span>
             <span>{date(item.created_at)}</span>
           </div>

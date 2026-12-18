@@ -10,7 +10,7 @@ import {
   PageTitle,
 } from '@/components/ui.jsx'
 import { ValueInput } from '@/components/SurveyControls.jsx'
-import { captureAnswers, captureSteps, isCaptureFieldRequired, isCaptureFieldVisible, rangeError, clearInvitationFragment } from '@/utils/survey.js'
+import { captureAnswers, captureSteps, consistencyError, isCaptureFieldRequired, isCaptureFieldVisible, rangeError, clearInvitationFragment } from '@/utils/survey.js'
 
 export default function Capture() {
   const [token] = useState(() =>
@@ -72,6 +72,8 @@ export default function Capture() {
     }
     if (step === 0 && values.X02 && values.X01 && values.X02 < values.X01)
       throw new Error('El año de titulación no puede preceder al de egreso.')
+    const contradiction = step === 1 && consistencyError(captureAnswers(schema.fields, values))
+    if (contradiction) throw new Error(contradiction)
     if (step < 2) {
       setStep(step + 1)
       window.scrollTo({ top: 0 })

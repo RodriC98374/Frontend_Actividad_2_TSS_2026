@@ -437,7 +437,7 @@ td .button { white-space: nowrap; }
 .panel-charts { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 16px; margin-bottom: 16px; }
 .panel-chart { min-width: 0; }
 .panel-chart h3 { margin: 0; font-size: var(--text-body); }
-.panel-chart .pie-layout, .panel-chart .horizontal-chart, .panel-chart .column-chart { padding: 12px 0 0; }
+.panel-chart .pie-layout, .panel-chart .horizontal-chart, .panel-chart .column-chart, .panel-chart .agreement-chart { padding: 12px 0 0; }
 .panel-chart .column-space { height: 140px; }
 .panel-block + .triangulation { margin-top: 24px; }
 .indicator-support { margin: 16px 0 8px; font-size: var(--text-small); color: var(--muted); }

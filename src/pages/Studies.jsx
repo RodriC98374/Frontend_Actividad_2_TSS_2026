@@ -337,7 +337,7 @@ export function StudyOverview() {
                       </Link>
                     </td>
                     <td>
-                      <Status value={i.status} />
+                      <Status value={i.replaced_by_import_id ? 'replaced' : i.status} />
                     </td>
                     <td>{date(i.created_at)}</td>
                   </tr>

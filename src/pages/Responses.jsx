@@ -373,14 +373,14 @@ export function ResponseDetail() {
                     <td>{h.field_id || 'Inclusión'}</td>
                     <td>
                       {h.field_id
-                        ? `${displayValue(h.before?.value)} (${label(h.before?.state)})`
+                        ? `${displayValue(h.before?.value, fields.find((f) => f.id === h.field_id))} (${label(h.before?.state)})`
                         : h.before?.included
                           ? 'Incluida'
                           : 'Excluida'}
                     </td>
                     <td>
                       {h.field_id
-                        ? `${displayValue(h.after?.value)} (${label(h.after?.state)})`
+                        ? `${displayValue(h.after?.value, fields.find((f) => f.id === h.field_id))} (${label(h.after?.state)})`
                         : h.after?.included
                           ? 'Incluida'
                           : 'Excluida'}

@@ -33,11 +33,19 @@ const workers = ['organizacion', 'emprendimiento_tiempo_completo']
 // Preguntas del trabajo actual (solo quien trabaja en una organización) y de quien no trabaja.
 const currentJob = ['T35', 'T36', 'T37', 'T38', 'T39', 'T40', 'T41', 'T42', 'T43', 'T44', 'T45', 'T46', 'T47']
 const notWorking = ['T48', 'T49']
+// El rubro (T36) no trae «Otro»: el formulario lo agrega y entonces pide T37. Al enviar, T36 va vacío.
+export const otherRubro = 'otro_rubro'
 export function isCaptureFieldRequired(id, answers, requiredFields = []) {
   if (requiredFields.includes(id)) return true
   // Quien trabaja en una organización debe indicar cuánto tardó en conseguir su primer trabajo.
   if (id === 'T21') return answers.T14 === 'organizacion'
   return false
+}
+// Debe coincidir con Normalizer::consistency del backend: si el trabajo actual es el primer empleo, desde la titulación hubo uno solo.
+export function consistencyError(values) {
+  if (values.T20 === true && ['2', '3', 'mas_de_3'].includes(values.T22))
+    return 'Indicaste que tu trabajo actual es tu primer empleo: desde que te titulaste tuviste un solo empleo. Revisa una de las dos respuestas.'
+  return null
 }
 export function rangeError(field, value) {
   const range = numberRanges[field.id]
@@ -75,6 +83,7 @@ export function isCaptureFieldVisible(id, answers) {
   // se pregunta una sola vez, con la pregunta original.
   if (id === 'X03' || id === 'X04' || id === 'X06') return false
   if (currentJob.includes(id) && answers.T14 !== 'organizacion') return false
+  if (id === 'T37' && answers.T36 !== otherRubro) return false
   if (notWorking.includes(id) && answers.T14 !== 'sin_trabajo') return false
   return true
 }
@@ -89,8 +98,9 @@ export function captureAnswers(fields, values) {
         : values[f.id],
     ]),
   )
-  for (const field of fields)
-    if (!isCaptureFieldVisible(field.id, answers)) answers[field.id] = null
+  const hidden = fields.filter((field) => !isCaptureFieldVisible(field.id, answers))
+  for (const field of hidden) answers[field.id] = null
+  if (answers.T36 === otherRubro) answers.T36 = null
   return answers
 }
 const byPrefix = (...prefixes) => (f) => prefixes.some((p) => f.id.startsWith(p))
@@ -111,8 +121,12 @@ const captureStepsBySurvey = {
 }
 export function captureSteps(surveyType, fields) {
   return (captureStepsBySurvey[surveyType] || captureStepsBySurvey.titulados).map(
-    ([title, belongs]) => ({ title, fields: placeAfter(fields.filter(belongs), futurePostgraduate, 'T10') }),
+    ([title, belongs]) => ({ title, fields: placeAfter(fields.filter(belongs), futurePostgraduate, 'T10').map(withOtherRubro) }),
   )
+}
+function withOtherRubro(field) {
+  if (field.id !== 'T36' || !field.options) return field
+  return { ...field, options: [...field.options, { code: otherRubro, label: 'Otro rubro' }] }
 }
 // Mueve las preguntas indicadas justo después de `anchor`, conservando el orden del catálogo.
 function placeAfter(list, ids, anchor) {

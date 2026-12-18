@@ -1,7 +1,7 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
 import { suggestMapping, similarField, topicFor, populationFilter, guessDelimiter } from '../src/utils/workflow.js'
-import { clearInvitationFragment, captureSteps, captureAnswers, isCaptureFieldRequired, rangeError } from '../src/utils/survey.js'
+import { clearInvitationFragment, captureSteps, captureAnswers, consistencyError, isCaptureFieldRequired, rangeError } from '../src/utils/survey.js'
 
 test('retirar el token de invitación conserva la entrada del enrutador y la consulta pública', () => {
   const routerState = {idx:2,key:'capture-route',usr:{from:'/estudios'}}
@@ -111,4 +111,20 @@ test('el posgrado futuro (X05, X07) va después de T10 y solo se pregunta a quie
   // X06 repetía T09: se pregunta una sola vez.
   assert.deepEqual([yes.T09, yes.X05, yes.X06, yes.X07], ['ia', 'maestria', null, ['beca']])
   assert.equal(isCaptureFieldRequired('X05', { T08: false }, ['X01']), false)
+})
+
+test('«Otro rubro» se agrega a T36 y solo entonces se pregunta T37; al enviar, T36 va vacío', () => {
+  const steps = captureSteps('titulados', [{ id: 'T14' }, { id: 'T36', options: [{ code: 'banca', label: 'Banca' }] }, { id: 'T37', options: [] }])
+  assert.deepEqual(steps[1].fields.find((f) => f.id === 'T36').options.map((o) => o.code), ['banca', 'otro_rubro'])
+  const fields = ['T14', 'T36', 'T37'].map((id) => ({ id }))
+  const listed = captureAnswers(fields, { T14: 'organizacion', T36: 'banca', T37: 'sector_publico' })
+  assert.deepEqual([listed.T36, listed.T37], ['banca', null])
+  const other = captureAnswers(fields, { T14: 'organizacion', T36: 'otro_rubro', T37: 'sector_publico' })
+  assert.deepEqual([other.T36, other.T37], [null, 'sector_publico'])
+})
+
+test('«primer empleo» con más de un empleo desde la titulación se marca en el formulario', () => {
+  assert.match(consistencyError({ T20: true, T22: '2' }), /primer empleo/)
+  assert.equal(consistencyError({ T20: true, T22: '1' }), null)
+  assert.equal(consistencyError({ T20: false, T22: 'mas_de_3' }), null)
 })
