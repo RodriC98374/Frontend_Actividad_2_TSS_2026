@@ -9,7 +9,7 @@ import { api } from '@/services/api.js'
 import { number } from '@/utils/format.js'
 import { compliance, complianceStates, evaluateIndicators, indicatorStates, missingText } from '@/utils/indicators.js'
 
-const measureText = (value) => value ? `${number(Math.round(value.percentage))} % · ${number(value.count)} de ${number(value.base)}` : '—'
+const measureText = (value) => value ? `${number(Math.round(value.percentage))} % · ${number(value.count)} de ${number(value.base)}${value.aside ? ` · ${value.aside.label}: ${number(value.aside.count)}` : ''}` : '—'
 
 export default function Indicators() {
   const { dataset } = useOutletContext()

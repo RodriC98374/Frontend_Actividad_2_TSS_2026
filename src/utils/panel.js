@@ -32,8 +32,8 @@ export function trajectory(entries) {
 
 // Gráficos clave del Panel por encuesta: preguntas sueltas y un grupo de escalas que se leen juntas.
 export const panelCharts = {
-  titulados: { single: ['T14', 'T21', 'T47', 'T38', 'T36', 'T39', 'T03'], scale: ['T23', 'T24', 'T44'], scaleTitle: '¿Cómo valoran la formación los titulados?' },
-  empleadores: { single: ['E06', 'E05', 'E03', 'E07', 'E09', 'E08'], scale: ['P02', 'P05', 'P06', 'P08', 'P09'], scaleTitle: '¿Cómo ven los empleadores a los titulados?' },
+  titulados: { single: ['T14', 'T21', 'T47', 'T38', 'T36', 'T39', 'T03', 'T13'], scale: ['T23', 'T24', 'T44'], scaleTitle: '¿Cómo valoran la formación los titulados?' },
+  empleadores: { single: ['E06', 'E05', 'E03', 'E07', 'E09', 'E08', 'E10', 'E11', 'E12'], scale: ['P02', 'P05', 'P06', 'P08', 'P09'], scaleTitle: '¿Cómo ven los empleadores a los titulados?' },
 }
 
 export function pickCharts(entries, survey) {

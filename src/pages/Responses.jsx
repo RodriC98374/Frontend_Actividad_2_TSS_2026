@@ -319,7 +319,9 @@ export function ResponseDetail() {
                   </button>
                   {showContacts && (
                     <Resource resource={contacts}>
-                      {contacts.data?.data ? (
+                      {contacts.data?.data?.withheld ? (
+                        <p>Esta persona respondió que no quiere formar parte de la red de contactos: sus datos no se muestran. El archivo original se conserva como evidencia.</p>
+                      ) : contacts.data?.data ? (
                         <dl className="detail-list">
                           {['email', 'phone', 'linkedin'].map((key) => (
                             <div key={key}>

@@ -448,3 +448,22 @@ td .button { white-space: nowrap; }
 .panel-chart .chart-legend { gap: 10px; font-size: var(--text-small); }
 .panel-chart .column-item { min-width: 60px; }
 @media (max-width: 760px) { .panel-chart.wide { grid-column: auto; } }
+.panel-head .button { margin-left: auto; }
+.panel-print-head p { margin: 0 0 12px; color: var(--muted); }
+/* Imprimir el Panel tal como se ve: colores exactos y sin cortar tarjetas ni gráficos. */
+@media print {
+  @page { size: A4; margin: 12mm; }
+  .panel-tiles, .panel-row, .funnel, .panel-charts, .panel-chart, .panel-tile, .theme-chart, .triangulation { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .panel-tiles { grid-template-columns: repeat(4, 1fr); gap: 8px; }
+  .panel-tile { padding: 8px 10px; }
+  .panel-tile > strong { font-size: 24px; }
+  .panel-row { grid-template-columns: 2fr 1fr; }
+  .panel-charts { grid-template-columns: repeat(2, 1fr); }
+  .panel-chart.wide { grid-column: span 2; }
+  .panel-tile, .panel-chart, .panel-section, .theme-chart-row, .triangulation-pair, .funnel-step { break-inside: avoid; }
+  .panel-block-head { break-after: avoid; }
+  .panel-block { break-before: page; }
+  .theme-chart-row details, .panel-legend .muted { display: none; }
+  .main-content, main { padding: 0 !important; }
+}
+.duration-input { display: flex; gap: 8px; } .duration-input input { max-width: 140px; }

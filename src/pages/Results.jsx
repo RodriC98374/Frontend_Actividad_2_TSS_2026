@@ -92,6 +92,18 @@ function Completeness({ survey, results }) {
   </details>
 }
 
+// Respuestas escritas y su clasificación por palabras clave, para revisar las «Sin clasificar».
+function TextAnswers({ datasetId, survey, field }) {
+  const [open, setOpen] = useState(false)
+  const list = useResource(open ? `/datasets/${datasetId}/text-answers` : null, { survey_type: survey, field_id: field.id })
+  const labels = Object.fromEntries((list.data?.data.options || []).map(o => [o.code, o.label]))
+  const answers = [...(list.data?.data.answers || [])].sort((a, b) => b.categories.includes('sin_clasificar') - a.categories.includes('sin_clasificar'))
+  return <details className="guided-details" onToggle={e => setOpen(e.currentTarget.open)}><summary>Ver respuestas escritas y su clasificación</summary>
+    <p className="muted">Clasificadas por palabras clave; las «Sin clasificar» van primero para revisarlas.</p>
+    <Resource resource={list}>{list.data && <Table headers={['Respuesta', 'Categorías']}>{answers.map((a, i) => <tr key={i}><td>{a.text}</td><td>{a.categories.map(c => labels[c] || c).join(' · ')}</td></tr>)}</Table>}</Resource>
+  </details>
+}
+
 // Tarjeta de una pregunta: título, cuántas personas respondieron y el gráfico.
 // Cambiar el tipo de gráfico, la tabla, el texto completo y la descarga van juntos en «Opciones».
 export function ResultCard({ entry, datasetId, survey, filters }) {
@@ -107,6 +119,7 @@ export function ResultCard({ entry, datasetId, survey, filters }) {
       {kind === 'distribution' && data.denominator > 0 && <Select label="Ver como" value={type} onChange={e => setChart(e.target.value)} options={chartOptions(entry).map(value => ({value,label:chartLabels[value]}))} />}
       <p>{field.label}</p>
       {kind === 'distribution' && data.denominator > 0 && <DataTable items={data.items} />}
+      {field.classified_text && <TextAnswers datasetId={datasetId} survey={survey} field={field} />}
       <ul>{Object.entries(data.states).filter(([,n]) => n > 0).map(([s,n]) => <li key={s}>{label(s)}: {number(n)}</li>)}</ul>
       <ActionForm submit="Descargar resultado" protectChanges={false} onSubmit={async form => {
         const format = form.get('format')

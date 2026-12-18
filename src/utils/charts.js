@@ -59,16 +59,17 @@ export function defaultChart(entry) {
   if (type === 'boolean') return 'pie'
   if (type === 'category' && !entry.result.multiple_selection && (entry.result.items || []).filter(o => o.count > 0).length <= 4) return 'pie'
   if (type === 'scale' && !entry.result.multiple_selection) return agreementSides(entry.result.items || []) ? 'diverging' : 'stacked'
-  if (type === 'range') return 'columns'
+  if (type === 'range' || type === 'number') return 'columns'
   return 'bars'
 }
 
 // Las escalas y los rangos tienen un orden propio; las demás opciones se ordenan de mayor a menor.
 // Las opciones que nadie eligió se resumen aparte, salvo donde el hueco forma parte de la forma.
 export function chartItems(items, fieldType) {
-  const ordered = fieldType === 'scale' || fieldType === 'range'
+  const ordered = fieldType === 'scale' || fieldType === 'range' || fieldType === 'number'
   if (ordered) return {shown: items, empty: []}
-  const shown = items.filter(o => o.count > 0).sort((a, b) => b.count - a.count)
+  // «Sin clasificar» (respuestas escritas) va siempre al final, aunque sea grande.
+  const shown = items.filter(o => o.count > 0).sort((a, b) => (a.code === 'sin_clasificar') - (b.code === 'sin_clasificar') || b.count - a.count)
   return {shown, empty: items.filter(o => !o.count)}
 }
 
@@ -89,7 +90,7 @@ const keyDefinitions = {
   titulados: [
     ['T14', 'Trabajan', ['organizacion', 'emprendimiento_tiempo_completo'], 'Titulados que trabajan en una organización o en su propio emprendimiento.'],
     ['T44', 'Trabajo pertinente a la carrera', ['de_acuerdo', 'totalmente_de_acuerdo'], 'Quienes trabajan en una organización y dicen que sus labores corresponden a su formación.'],
-    ['T21', 'Primer empleo en menos de 4 meses', ['ya_trabajaba_antes_de_titularse', 'menos_de_1_mes', 'entre_1_4_meses'], 'Ya trabajaban al titularse o consiguieron trabajo del área en menos de 4 meses.'],
+    ['T21', 'Empleo en menos de 4 meses tras titularse', ['menos_de_1_mes', 'entre_1_4_meses'], 'De quienes buscaron trabajo después de titularse.', ['ya_trabajaba_antes_de_titularse'], 'Ya trabajaban al titularse'],
     ['T47', 'Ganan más de Bs. 5.000', ['entre_bs_5_001_bs_7_000', 'entre_bs_7_001_bs_10_000', 'mas_de_bs_10_000'], 'Remuneración mensual de quienes trabajan en una organización.'],
   ],
   empleadores: [
@@ -99,11 +100,15 @@ const keyDefinitions = {
   ],
 }
 export function keyFigures(entries, survey) {
-  return (keyDefinitions[survey] || []).flatMap(([id, title, codes, reading]) => {
+  return (keyDefinitions[survey] || []).flatMap(([id, title, codes, reading, exclude = [], asideLabel]) => {
     const data = entries.find(e => e.field.id === id)?.result
     if (!data?.denominator || !data.items) return []
-    const count = data.items.filter(i => codes.includes(String(i.code))).reduce((sum, i) => sum + i.count, 0)
-    return [{id, title, count, base: data.denominator, percentage: 100 * count / data.denominator, reading}]
+    const sumOf = list => data.items.filter(i => list.includes(String(i.code))).reduce((sum, i) => sum + i.count, 0)
+    const count = sumOf(codes)
+    const excluded = sumOf(exclude)
+    const base = data.denominator - excluded
+    if (base <= 0) return []
+    return [{id, title, count, base, percentage: 100 * count / base, reading: asideLabel ? `${reading} ${asideLabel}: ${excluded}.` : reading}]
   })
 }
 

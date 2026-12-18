@@ -14,7 +14,7 @@ export function DistributionChart({data, type='bars', title, fieldType}) {
   const {shown, empty} = chartItems(data.items, fieldType)
   return <>
     <DistributionShape data={data} items={shown} type={type} id={id} title={title} />
-    {data.multiple_selection && <p className="muted chart-note">Cada persona pudo elegir varias opciones: los porcentajes son sobre personas y no suman 100 %.</p>}
+    {data.multiple_selection && <p className="muted chart-note">Varias respuestas por persona: los % no suman 100.</p>}
     {empty.length > 0 && <p className="muted chart-note">Nadie eligió: {empty.map(o => o.label).join(', ')}.</p>}
   </>
 }

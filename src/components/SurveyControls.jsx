@@ -46,6 +46,7 @@ export function ValueInput({ field, value, onChange, required = false }) {
         ]}
       />
     )
+  if (field.id === 'T13') return <DurationInput field={field} value={value} onChange={onChange} required={required} />
   if (field.options?.length)
     return (
       <Select
@@ -102,6 +103,28 @@ export function ValueInput({ field, value, onChange, required = false }) {
           De {numberRanges[field.id][0]} a {numberRanges[field.id][1]}.
         </small>
       )}
+    </div>
+  )
+}
+
+// Tiempo sin empleo: número y unidad juntos («6 meses», «1 años»); el servidor lo guarda en meses.
+function DurationInput({ field, value, onChange, required }) {
+  const id = useId()
+  const match = /^(\d+(?:[.,]\d+)?)\s*(meses|años)$/.exec(String(value ?? ''))
+  const [amount, setAmount] = useState(match?.[1] ?? '')
+  const [unit, setUnit] = useState(match?.[2] ?? 'meses')
+  const send = (a, u) => onChange(a === '' ? null : `${a} ${u}`)
+  return (
+    <div className="field">
+      <label htmlFor={id}>{field.label}{required ? ' *' : ''}</label>
+      <div className="duration-input">
+        <input id={id} type="number" min="0" step="1" value={amount} required={required} onChange={(e) => { setAmount(e.target.value); send(e.target.value, unit) }} />
+        <select aria-label="Unidad" value={unit} onChange={(e) => { setUnit(e.target.value); send(amount, e.target.value) }}>
+          <option value="meses">meses</option>
+          <option value="años">años</option>
+        </select>
+      </div>
+      <small>Si nunca estuvo sin empleo, escribe 0.</small>
     </div>
   )
 }

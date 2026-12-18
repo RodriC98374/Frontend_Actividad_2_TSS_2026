@@ -85,6 +85,8 @@ function Mapping({ item, sheet, survey, onSurveyChange, header, reload }) {
   const [options, setOptions] = useState({})
   const [correcting, setCorrecting] = useState(null)
   const [lastRow, setLastRow] = useState(sheet.row_count)
+  // Tiempo sin empleo (T13): una sola elección para todo el archivo sobre los números sin unidad.
+  const [bareUnit, setBareUnit] = useState(sheet.unit_rules?.T13 || '')
   const proposed = suggestMapping(columns)
   const recognized = Object.values(proposed).filter(v => v !== 'ignore').length
   const autoIgnored = columns.filter(c => proposed[c.column_index] === 'ignore')
@@ -97,14 +99,15 @@ function Mapping({ item, sheet, survey, onSurveyChange, header, reload }) {
   // El separador llega elegido si los ejemplos lo dejan claro; la persona puede cambiarlo.
   const suggestedDelimiter = f => guessDelimiter(indexesFor(f.id)[0]?.sample_values)
   const delimiterFor = f => delimiters[f.id] ?? suggestedDelimiter(f)
-  const missing = Object.values(choices).some(v => !v) || unresolved.some(c => !choices[c.column_index]) || multiple.some(f => indexesFor(f.id).length > 1 ? indexesFor(f.id).some(c => !options[c.column_index]) : !delimiterFor(f))
+  const unitColumn = mapped.find(c => mapping[c.column_index] === 'T13')
+  const missing = (unitColumn && !bareUnit) || Object.values(choices).some(v => !v) || unresolved.some(c => !choices[c.column_index]) || multiple.some(f => indexesFor(f.id).length > 1 ? indexesFor(f.id).some(c => !options[c.column_index]) : !delimiterFor(f))
   const undecided = unresolved.filter(c => !choices[c.column_index])
   const taken = new Set(Object.values(mapping))
-  const review = async (columnMapping, rules) => {
+  const review = async (columnMapping, rules, unitRules = {}) => {
     const saved = await api.put(`/imports/${item.id}/sheets/${sheet.id}`, {
       expected_configuration_revision:item.configuration_revision, selected:true,survey_type:survey,dictionary_version:item.dictionary_version,header_row:header,
       data_region:{first_data_row:header+1,last_data_row:Number(lastRow),first_column_index:0,last_column_index:sheet.column_count-1},
-      columns:columnMapping, multiselect_rules:rules,
+      columns:columnMapping, multiselect_rules:rules, unit_rules:unitRules,
     })
     try { await api.post(`/imports/${item.id}/validate`, {expected_configuration_revision:saved.data.configuration_revision}) }
     finally { reload() }
@@ -120,14 +123,16 @@ function Mapping({ item, sheet, survey, onSurveyChange, header, reload }) {
         columns.map(c => mapping[c.column_index] && mapping[c.column_index] !== 'ignore' ? {column_index:c.column_index,role:'field',field_id:mapping[c.column_index]} : {column_index:c.column_index,role:'ignore'}),
         multiple.map(f => indexesFor(f.id).length > 1
           ? {field_id:f.id,representation:'option_columns',options:indexesFor(f.id).map(c => ({column_index:c.column_index,option_code:options[c.column_index]})),selected_values:[1,'1',true,'Sí','Si','si'],unselected_values:[0,'0',false,null,'','No','no']}
-          : {field_id:f.id,representation:'delimited_cell',column_index:indexesFor(f.id)[0].column_index,delimiter:delimiterFor(f)})
+          : {field_id:f.id,representation:'delimited_cell',column_index:indexesFor(f.id)[0].column_index,delimiter:delimiterFor(f)}),
+        unitColumn ? {T13: bareUnit === 'ninguna' ? null : bareUnit} : {}
       )
     }}>
-      {(missing || !mapped.length || duplicates.length > 0) && <div className="notice" role="status"><strong>Para continuar:</strong><ul>{!mapped.length && <li>Identifica al menos una pregunta real del archivo.</li>}{unresolved.filter(c => !choices[c.column_index]).length > 0 && <li>Quedan columnas sin decidir: asígnalas a una pregunta o márcalas como «No analizar».</li>}{multiple.some(f => indexesFor(f.id).length > 1 ? indexesFor(f.id).some(c => !options[c.column_index]) : !delimiterFor(f)) && <li>Confirma cómo se interpretan las respuestas múltiples.</li>}{duplicates.length > 0 && <li>Resuelve las preguntas de respuesta única asignadas a varias columnas.</li>}</ul></div>}
+      {(missing || !mapped.length || duplicates.length > 0) && <div className="notice" role="status"><strong>Para continuar:</strong><ul>{!mapped.length && <li>Identifica al menos una pregunta real del archivo.</li>}{unresolved.filter(c => !choices[c.column_index]).length > 0 && <li>Quedan columnas sin decidir: asígnalas a una pregunta o márcalas como «No analizar».</li>}{multiple.some(f => indexesFor(f.id).length > 1 ? indexesFor(f.id).some(c => !options[c.column_index]) : !delimiterFor(f)) && <li>Confirma cómo se interpretan las respuestas múltiples.</li>}{unitColumn && !bareUnit && <li>Indica si los números sueltos del tiempo sin empleo son meses o años.</li>}{duplicates.length > 0 && <li>Resuelve las preguntas de respuesta única asignadas a varias columnas.</li>}</ul></div>}
       {!!unresolved.length && <div className="notice"><p>Estas columnas no tienen el nombre exacto de una pregunta. Indica a cuál corresponde cada una, o «No analizar» si es un dato fuera del cuestionario (fecha de envío, número de fila…). El original se conserva igual.</p>{undecided.length > 0 && <button type="button" className="button small" onClick={() => setChoices({...choices,...Object.fromEntries(undecided.map(c => [c.column_index,'ignore']))})}>{undecided.length === 1 ? 'Marcar la columna restante' : `Marcar las ${undecided.length} columnas restantes`} como «No analizar»</button>}</div>}
       {columns.filter(c => unresolved.includes(c) || c.column_index === correcting).map(c => <div key={c.column_index}><Select label={`Columna ${c.column_index+1}: ${c.header || 'sin encabezado'} (${c.nonempty_count} valores)`} value={mapping[c.column_index] || ''} onChange={e => setChoices({...choices,[c.column_index]:e.target.value})} options={[{value:'',label:'Indica qué significa'},{value:'ignore',label:'No analizar esta columna'},...fields.map(f => ({value:f.id,label:f.label}))]} /><small>Ejemplos del archivo: {(c.sample_values || []).map(String).join(' · ') || 'sin valores'}</small>{(() => { const hint = !mapping[c.column_index] && similarField(c.header, fields.filter(f => !taken.has(f.id))); return hint && <p className="muted">Parece ser «{hint.label}». <button type="button" className="button small" onClick={() => setChoices({...choices,[c.column_index]:hint.id})}>Usar esta pregunta</button></p> })()}</div>)}
       {multiple.map(f => indexesFor(f.id).length > 1 ? <section key={f.id}><h3>Una columna por opción: {f.label}</h3>{indexesFor(f.id).map(c => <Select key={c.column_index} label={`¿Qué opción representa «${c.header}»?`} value={options[c.column_index] || ''} onChange={e => setOptions({...options,[c.column_index]:e.target.value})} options={[{value:'',label:'Elige la opción'},...f.options.map(o => ({value:o.code,label:o.label}))]} />)}<label className="checkbox-row"><input type="checkbox" required />Confirmo que 1 / Sí marca selección y 0 / No / vacío indica que no se eligió. Otras marcas se mostrarán como observaciones.</label></section>
         : <div key={f.id}><Select label={`¿Cómo se separan las respuestas de «${f.label}»?`} value={delimiterFor(f)} onChange={e => setDelimiters({...delimiters,[f.id]:e.target.value})} options={[{value:'',label:'Confirma el separador'},{value:';',label:'Punto y coma (;)'},{value:',',label:'Coma (,)'},{value:'|',label:'Barra (|)'},{value:'\n',label:'Salto de línea'}]} /><small>{!delimiters[f.id] && suggestedDelimiter(f) ? 'Elegido según los ejemplos. ' : ''}Ejemplos: {(indexesFor(f.id)[0].sample_values || []).map(String).join(' · ')}</small></div>)}
+      {unitColumn && <div><Select label="En «tiempo sin empleo», los números escritos sin unidad (por ejemplo «1» o «2») son:" value={bareUnit} onChange={e => setBareUnit(e.target.value)} options={[{value:'',label:'Elige una opción'},{value:'meses',label:'Meses'},{value:'anios',label:'Años'},{value:'ninguna',label:'No se sabe: no contarlos'}]} /><small>Se aplica a todo el archivo. Las respuestas que ya dicen «meses» o «años» se respetan y el 0 no necesita unidad. Ejemplos: {(unitColumn.sample_values || []).map(String).join(' · ')}</small></div>}
       {!!duplicates.length && <p className="notice">Varias columnas representan la misma pregunta de respuesta única. Aclara cuál debe analizarse. No las combinaremos automáticamente.</p>}
       <details className="guided-details"><summary>Configuración avanzada: límites e interpretación</summary>
         <Field label="Última fila de respuestas (excluye notas o totales al final)" type="number" min={header+1} max={sheet.row_count} value={lastRow} onChange={e => setLastRow(e.target.value)} required />

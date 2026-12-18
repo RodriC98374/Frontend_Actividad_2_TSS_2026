@@ -16,7 +16,8 @@ test('cada indicador refleja cuánta evidencia tienen sus preguntas', () => {
   assert.deepEqual(rows['I3.8'].missing, [['T10'], ['T11']])
   assert.equal(rows['I3.15'].state, 'parcial')
   assert.equal(rows['I3.5'].state, 'sin_datos')
-  assert.equal(rows['I3.14'].state, 'manual')
+  // I3.14 ya no es manual: las herramientas escritas (E11) se clasifican en categorías.
+  assert.equal(rows['I3.14'].state, 'sin_datos')
 })
 
 test('las preguntas solo del formulario web no dejan un indicador siempre parcial', () => {
@@ -48,4 +49,12 @@ test('el informe incluye evidencia, faltantes y la recomendación escrita', asyn
   } finally {
     await server.close()
   }
+})
+
+test('I3.4 no cuenta como éxito a quien ya trabajaba al titularse y lo muestra aparte', () => {
+  const t21 = { field: { id: 'T21' }, result: { denominator: 134, items: [
+    { code: 'ya_trabajaba_antes_de_titularse', count: 69 }, { code: 'menos_de_1_mes', count: 12 }, { code: 'entre_1_4_meses', count: 18 },
+    { code: 'entre_4_8_meses', count: 12 }, { code: 'entre_8_12_meses', count: 16 }, { code: 'mas_de_12_meses', count: 7 }] } }
+  const row = evaluateIndicators([t21]).find((r) => r.code === 'I3.4')
+  assert.deepEqual([row.value.count, row.value.base, Math.round(row.value.percentage), row.value.aside.count], [30, 65, 46, 69])
 })

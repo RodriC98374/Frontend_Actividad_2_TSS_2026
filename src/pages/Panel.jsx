@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link, useOutletContext } from 'react-router-dom'
 import useResource from '@/hooks/useResource.js'
 import { Empty, Resource } from '@/components/ui.jsx'
@@ -24,6 +25,7 @@ function Tile({ tile, datasetId }) {
           {target !== null && <span className="bullet-target" style={{ left: `${target}%` }} />}
         </div>
         <small>{number(value.count)} de {number(value.base)} {plural(value.base, 'persona', 'personas')}</small>
+        {value.aside && <small>{value.aside.label}: <b>{number(value.aside.count)}</b></small>}
       </> : <strong className="muted">—</strong>}
       <span className={`panel-tile-state compliance-${tile.compliance}`}>
         {tile.compliance === 'cumple' ? '✓ ' : tile.compliance === 'no_cumple' ? '✕ ' : ''}
@@ -54,7 +56,7 @@ function Trajectory({ steps }) {
 function ChartCard({ entry }) {
   const data = entry.result
   return (
-    <section className={`panel padded panel-chart${entry.field.type === 'range' ? ' wide' : ''}`}>
+    <section className={`panel padded panel-chart${['range', 'number'].includes(entry.field.type) ? ' wide' : ''}`}>
       <h3>{shortTitle(entry.field)}</h3>
       <small className="muted">{number(data.denominator)} {plural(data.denominator, 'persona', 'personas')}</small>
       <DistributionChart data={data} type={defaultChart(entry)} title={shortTitle(entry.field)} fieldType={entry.field.type} />
@@ -69,7 +71,7 @@ function SurveyCharts({ title, entries, survey, datasetId }) {
     <section className="panel-block">
       <header className="panel-block-head">
         <h2>{title}</h2>
-        <Link to={`/estudios/${datasetId}/estadisticas?encuesta=${survey}`}>Ver todas las preguntas</Link>
+        <Link className="screen-only" to={`/estudios/${datasetId}/estadisticas?encuesta=${survey}`}>Ver todas las preguntas</Link>
       </header>
       <div className="panel-charts">
         {charts.single.map((e) => <ChartCard key={e.field.id} entry={e} />)}
@@ -81,6 +83,7 @@ function SurveyCharts({ title, entries, survey, datasetId }) {
 
 export default function Panel() {
   const { dataset } = useOutletContext()
+  const [date] = useState(() => new Date().toLocaleDateString('es-BO'))
   const path = `/datasets/${dataset.id}/analytics/overview`
   const graduates = useResource(path, { survey_type: 'titulados', filters: [] })
   const employers = useResource(path, { survey_type: 'empleadores', filters: [] })
@@ -96,9 +99,17 @@ export default function Panel() {
   const withTarget = rows.filter((r) => r.compliance === 'cumple' || r.compliance === 'no_cumple').length
   return (
     <>
+      <div className="print-only panel-print-head">
+        <div className="report-logos">
+          <img src="/brand/umss.png" alt="Universidad Mayor de San Simón" height="64" />
+          <img src="/brand/ingenieria-sistemas.png" alt="Carrera de Ingeniería de Sistemas" height="64" />
+        </div>
+        <p>{dataset.name}{dataset.reference_period ? ` · ${dataset.reference_period}` : ''} · {date}</p>
+      </div>
       <div className="panel-head">
         <h1>Panel</h1>
         {g && e && <p><strong>{number(g.total_responses)}</strong> titulados · <strong>{number(e.total_responses)}</strong> empleadores</p>}
+        <button type="button" className="button screen-only" disabled={!g || !e} onClick={() => window.print()}>Imprimir panel</button>
       </div>
       <Resource resource={graduates}>
         <Resource resource={employers}>

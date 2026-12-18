@@ -346,7 +346,31 @@ export function StudyOverview() {
           </section>
         )}
       </Resource>
+      {summary.data && !counts.length && <DeleteStudy dataset={dataset} />}
     </>
+  )
+}
+
+// Solo un estudio sin respuestas se puede eliminar (pruebas o creado por error); las respuestas son evidencia.
+function DeleteStudy({ dataset }) {
+  const navigate = useNavigate()
+  const [name, setName] = useState('')
+  return (
+    <details className="guided-details delete-study">
+      <summary>Eliminar este estudio</summary>
+      <p>Este estudio no tiene respuestas. Al eliminarlo se borran también sus archivos subidos, invitaciones y metas. No se puede deshacer.</p>
+      <ActionForm
+        submit="Eliminar estudio"
+        protectChanges={false}
+        submitDisabled={name !== dataset.name}
+        onSubmit={async () => {
+          await api.delete(`/datasets/${dataset.id}`, { body: { confirm_name: name } })
+          navigate('/estudios')
+        }}
+      >
+        <Field label={`Escribe el nombre del estudio para confirmar: ${dataset.name}`} value={name} onChange={(e) => setName(e.target.value)} />
+      </ActionForm>
+    </details>
   )
 }
 

@@ -33,3 +33,12 @@ Tipo de gráfico por defecto: sí/no y opción única con hasta 4 respuestas ele
 Colores: azul para lo positivo (sí, acuerdo, trabaja), rojo solo para lo negativo (no, desacuerdo, sin trabajo), gris para «No sabe». Las opciones sin carga positiva o negativa usan colores neutros (azul, ámbar, verde azulado, violeta), validados para daltonismo y contraste.
 
 Indicadores: cada indicador tiene partes obligatorias y evidencia complementaria (se muestra en el detalle, no cambia el estado). Las preguntas que solo existen en el formulario web nunca son obligatorias, porque los Excel importados no las traen.
+
+## Cambios del 17/12 (decisiones del comité)
+
+- **I3.4 con dos cifras:** la principal mide a quienes buscaron trabajo después de titularse y lo consiguieron en menos de 4 meses; quienes ya trabajaban al titularse se muestran aparte y no entran en la base.
+- **Tiempo sin empleo (T13):** se guarda en meses y se grafica por tramos (no estuvo sin empleo, 1–3, 4–6, 7–12 meses, 1–2 años, más de 2 años). Al importar, el administrador elige una vez si los números sueltos son meses o años; las respuestas que dicen la unidad se respetan y el 0 no la necesita. En el formulario se pide número y unidad. Lo importado antes de esta regla no se cuenta.
+- **Respuestas escritas clasificadas:** nuevas áreas (E10), herramientas (E11) y competencias (E12) que piden los empleadores, y «otro rubro» (T37), se agrupan por palabras clave (`config/text-categories.php` del backend) y se grafican como selección múltiple. «Sin clasificar» queda al final y la lista de respuestas con su clasificación se ve en «Opciones».
+- **Contactos:** de quien respondió que no quiere formar parte de la red (T31 = No) no se muestran ni exportan correo, teléfono ni LinkedIn.
+- **Imprimir panel:** botón en el Panel; sale con logos, fecha y los gráficos, sin cortar tarjetas.
+- **Eliminar estudio:** solo para estudios sin respuestas, escribiendo su nombre para confirmar (pestaña Resumen).
